@@ -290,6 +290,93 @@ textarea {
   background: #fff;
 }
 
+.campo-select {
+  position: relative;
+  display: block;
+  font-weight: 400;
+}
+
+.campo-select-boton {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #d3c6d6;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  text-align: left;
+  cursor: pointer;
+}
+
+.campo-select-boton:focus-visible,
+.campo-select-abierto .campo-select-boton {
+  border-color: var(--brand);
+  outline: 2px solid var(--chip);
+}
+
+.campo-select-vacio {
+  color: var(--muted);
+}
+
+.campo-select-flecha {
+  color: var(--muted);
+  font-size: 0.8rem;
+  transition: transform 0.15s ease;
+}
+
+.campo-select-abierto .campo-select-flecha {
+  transform: rotate(180deg);
+}
+
+.campo-select-lista {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  max-height: 15rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: #fff;
+  border: 1px solid #d3c6d6;
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(74, 39, 68, 0.14);
+}
+
+.campo-select-lista:focus {
+  outline: none;
+}
+
+.campo-select-opcion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.campo-select-opcion-activa {
+  background: var(--chip);
+}
+
+.campo-select-opcion-elegida {
+  color: var(--brand-dark);
+  font-weight: 700;
+}
+
+.campo-select-check {
+  color: var(--brand);
+}
+
 .map-wrap {
   position: relative;
   margin: 0 0 1.25rem;

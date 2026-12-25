@@ -11,6 +11,24 @@ export const DIAS = [
 export const NIVELES = ['Barrio', 'Intermedio', 'Competitivo'] as const
 export const SUPERFICIES = ['losa', 'playa', 'indoor'] as const
 
+export const OPCIONES_SUPERFICIE = [
+  { value: 'losa', label: 'Losa' },
+  { value: 'playa', label: 'Playa' },
+  { value: 'indoor', label: 'Indoor' }
+]
+
+export function opcionesHora(actual = '') {
+  const horas: string[] = []
+  for (let minutos = 0; minutos < 24 * 60; minutos += 30) {
+    horas.push(`${String(Math.floor(minutos / 60)).padStart(2, '0')}:${String(minutos % 60).padStart(2, '0')}`)
+  }
+  if (/^\d{2}:\d{2}$/.test(actual) && !horas.includes(actual)) {
+    horas.push(actual)
+    horas.sort()
+  }
+  return horas.map((hora) => ({ value: hora, label: hora }))
+}
+
 export type Dia = (typeof DIAS)[number]
 export type Nivel = (typeof NIVELES)[number]
 export type Superficie = (typeof SUPERFICIES)[number]

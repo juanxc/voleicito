@@ -14,30 +14,19 @@
         </label>
         <label>
           Día
-          <select v-model="borrador.dia">
-            <option value="">Todos</option>
-            <option v-for="item in DIAS" :key="item" :value="item">{{ item }}</option>
-          </select>
+          <CampoSelect v-model="borrador.dia" :opciones="opcionesDia" />
         </label>
         <label>
           Hora
-          <input v-model="borrador.hora" type="time" />
+          <CampoSelect v-model="borrador.hora" :opciones="opcionesHoraFiltro" />
         </label>
         <label>
           Nivel
-          <select v-model="borrador.nivel">
-            <option value="">Todos</option>
-            <option v-for="item in NIVELES" :key="item" :value="item">{{ item }}</option>
-          </select>
+          <CampoSelect v-model="borrador.nivel" :opciones="opcionesNivel" />
         </label>
         <label>
           Superficie
-          <select v-model="borrador.superficie">
-            <option value="">Todas</option>
-            <option value="losa">Losa</option>
-            <option value="playa">Playa</option>
-            <option value="indoor">Indoor</option>
-          </select>
+          <CampoSelect v-model="borrador.superficie" :opciones="opcionesSuperficie" />
         </label>
       </div>
       <div class="filter-actions">
@@ -82,7 +71,12 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES, type Lugar as LugarTipo } from '../../shared/lugar'
+import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora, type Lugar as LugarTipo } from '../../shared/lugar'
+
+const opcionesDia = [{ value: '', label: 'Todos' }, ...DIAS.map((dia) => ({ value: dia, label: dia }))]
+const opcionesHoraFiltro = [{ value: '', label: 'Cualquiera' }, ...opcionesHora()]
+const opcionesNivel = [{ value: '', label: 'Todos' }, ...NIVELES.map((nivel) => ({ value: nivel, label: nivel }))]
+const opcionesSuperficie = [{ value: '', label: 'Todas' }, ...OPCIONES_SUPERFICIE]
 
 type Filtros = {
   busqueda: string

@@ -62,11 +62,14 @@
       <form @submit.prevent="enviarReporte">
         <label class="form-field">
           Motivo
-          <select v-model="motivo" required>
-            <option value="datos-viejos">Los datos están viejos</option>
-            <option value="datos-incorrectos">La dirección u horario no coinciden</option>
-            <option value="cerrado">La cancha está cerrada</option>
-          </select>
+          <CampoSelect
+            v-model="motivo"
+            :opciones="[
+              { value: 'datos-viejos', label: 'Los datos están viejos' },
+              { value: 'datos-incorrectos', label: 'La dirección u horario no coinciden' },
+              { value: 'cerrado', label: 'La cancha está cerrada' }
+            ]"
+          />
         </label>
         <label class="form-field">
           Detalle

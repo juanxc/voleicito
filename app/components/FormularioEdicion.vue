@@ -45,27 +45,21 @@
     <div class="time-row">
       <label>
         Desde
-        <input v-model="form.horaDesde" type="time" required />
+        <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" />
       </label>
       <label>
         Hasta
-        <input v-model="form.horaHasta" type="time" required />
+        <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" />
       </label>
     </div>
 
     <label class="form-field">
       Nivel
-      <select v-model="form.nivel" required>
-        <option v-for="nivel in NIVELES" :key="nivel" :value="nivel">{{ nivel }}</option>
-      </select>
+      <CampoSelect v-model="form.nivel" :opciones="NIVELES.map((nivel) => ({ value: nivel, label: nivel }))" />
     </label>
     <label class="form-field">
       Superficie
-      <select v-model="form.superficie" required>
-        <option value="losa">Losa</option>
-        <option value="playa">Playa</option>
-        <option value="indoor">Indoor</option>
-      </select>
+      <CampoSelect v-model="form.superficie" :opciones="OPCIONES_SUPERFICIE" />
     </label>
     <label class="form-field">
       Quién organiza? (opcional)
@@ -141,7 +135,7 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES, fotosDe, type Lugar } from '../../shared/lugar'
+import { DIAS, NIVELES, OPCIONES_SUPERFICIE, fotosDe, opcionesHora, type Lugar } from '../../shared/lugar'
 
 const props = defineProps<{ lugar: Lugar }>()
 const emit = defineEmits<{
