@@ -11,7 +11,20 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos esa cancha' })
   }
 
-  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
+  const partes = await readMultipartFormData(event)
+  const datos = await leerFormularioLugar(partes, { fotoObligatoria: false })
+  const ordenFotos = (partes?.find((parte) => parte.name === 'ordenFotos')?.data.toString('utf8') || '')
+    .split(',')
+    .map((fotoId) => fotoId.trim())
+    .filter(Boolean)
+  let fotos = actual.fotos
+  if (ordenFotos.length) {
+    const actuales = new Map(actual.fotos.map((foto) => [foto.id, foto]))
+    if (ordenFotos.length !== actuales.size || new Set(ordenFotos).size !== actuales.size || ordenFotos.some((fotoId) => !actuales.has(fotoId))) {
+      throw createError({ statusCode: 400, statusMessage: 'El orden de las fotos no coincide con las fotos de la cancha' })
+    }
+    fotos = ordenFotos.map((fotoId) => actuales.get(fotoId)!)
+  }
   if (await nombreYaUsado(datos.nombre, actual.id, event)) {
     throw createError({ statusCode: 409, statusMessage: 'Ya hay una cancha con ese nombre.' })
   }
@@ -30,7 +43,8 @@ export default defineEventHandler(async (event) => {
     tiktok: datos.tiktok,
     mapsUrl: datos.mapsUrl,
     lat: coords.lat,
-    lng: coords.lng
+    lng: coords.lng,
+    fotos
   }
   await guardarLugar(lugar)
   return presentarLugar(lugar)

@@ -77,17 +77,50 @@
     </label>
     <div class="form-field">
       Fotos actuales
+      <span class="file-hint">La primera foto se ve en la tarjeta y abre la ficha. El orden se guarda con «Guardar cambios».</span>
       <ul class="photo-edit-list">
-        <li v-for="foto in fotos" :key="foto.id">
-          <img :src="foto.tarjeta" :alt="lugar.nombre" />
-          <button
-            type="button"
-            class="btn btn-secondary"
-            :disabled="fotos.length <= 1"
-            @click="quitarFoto(foto.id)"
-          >
-            Quitar
-          </button>
+        <li v-for="(foto, indice) in fotosOrdenadas" :key="foto.id">
+          <img :src="foto.tarjeta" :alt="`${lugar.nombre}, foto ${indice + 1}`" />
+          <span class="photo-orden">
+            <strong>{{ indice + 1 }}</strong>
+            <span v-if="indice === 0" class="photo-primera">Primera</span>
+          </span>
+          <span class="photo-acciones">
+            <button
+              v-if="indice > 0"
+              type="button"
+              class="btn btn-panel"
+              @click="ponerPrimera(foto.id)"
+            >
+              <span aria-hidden="true">★</span> Poner primera
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="indice === 0"
+              :aria-label="`Subir foto ${indice + 1}`"
+              @click="moverFoto(indice, -1)"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="indice === fotosOrdenadas.length - 1"
+              :aria-label="`Bajar foto ${indice + 1}`"
+              @click="moverFoto(indice, 1)"
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="fotosOrdenadas.length <= 1"
+              @click="quitarFoto(foto.id)"
+            >
+              <span aria-hidden="true">✕</span> Quitar
+            </button>
+          </span>
         </li>
       </ul>
     </div>
@@ -138,6 +171,30 @@ const { lat, lng, actualizarUbicacion, pausarLectura, reanudarLectura } = useUbi
 const { nombreOcupado, revisarNombre, limpiarNombre } = useNombreCancha(() => props.lugar.id)
 
 const fotos = computed(() => fotosDe(lugarActual.value))
+const ordenFotos = ref<string[]>([])
+const fotosOrdenadas = computed(() => {
+  const porId = new Map(fotos.value.map((foto) => [foto.id, foto]))
+  const ordenadas = ordenFotos.value.map((fotoId) => porId.get(fotoId)).filter((foto) => foto !== undefined)
+  const resto = fotos.value.filter((foto) => !ordenFotos.value.includes(foto.id))
+  return [...ordenadas, ...resto]
+})
+
+watch(fotos, (actuales) => {
+  const ids = actuales.map((foto) => foto.id)
+  ordenFotos.value = [...ordenFotos.value.filter((fotoId) => ids.includes(fotoId)), ...ids.filter((fotoId) => !ordenFotos.value.includes(fotoId))]
+}, { immediate: true })
+
+function ponerPrimera(fotoId: string) {
+  ordenFotos.value = [fotoId, ...fotosOrdenadas.value.map((foto) => foto.id).filter((id) => id !== fotoId)]
+}
+
+function moverFoto(indice: number, paso: number) {
+  const ids = fotosOrdenadas.value.map((foto) => foto.id)
+  const destino = indice + paso
+  if (destino < 0 || destino >= ids.length) return
+  ;[ids[indice], ids[destino]] = [ids[destino], ids[indice]]
+  ordenFotos.value = ids
+}
 
 function llenarFormulario(actual: Lugar) {
   pausarLectura()
@@ -209,6 +266,9 @@ async function guardarEdicion() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
+  if ((lugarActual.value.fotos?.length || 0) > 1) {
+    body.set('ordenFotos', fotosOrdenadas.value.map((foto) => foto.id).join(','))
+  }
   if (lat.value != null && lng.value != null) {
     body.set('lat', String(lat.value))
     body.set('lng', String(lng.value))

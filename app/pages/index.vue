@@ -60,10 +60,19 @@
     </ClientOnly>
 
     <div v-if="!error && lugares.length > 0" class="orden-row">
-      <span class="orden-label">Orden</span>
-      <button type="button" class="btn btn-secondary cerca-btn" @click="buscarCerca">
-        Cerca de mí
-      </button>
+      <span class="orden-total">{{ filtrados.length }} {{ filtrados.length === 1 ? 'cancha' : 'canchas' }}</span>
+      <span class="orden-control">
+        <span class="orden-label">Ordenar por</span>
+        <button
+          type="button"
+          class="orden-opcion"
+          :class="{ 'orden-opcion-activa': ordenCercania }"
+          :aria-pressed="ordenCercania"
+          @click="buscarCerca"
+        >
+          Cerca de mí
+        </button>
+      </span>
     </div>
     <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>
 
@@ -98,6 +107,7 @@ const aplicados = reactive(filtrosVacios())
 const userLat = ref<number | null>(null)
 const userLng = ref<number | null>(null)
 const ubicacionMensaje = ref('')
+const ordenCercania = computed(() => userLat.value != null && userLng.value != null)
 
 function minutos(value: string) {
   const [h, m] = value.split(':').map(Number)

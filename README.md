@@ -1,6 +1,6 @@
 # voleicito
 
-voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada cancha con el enlace para llegar. Para cualquier consulta, el contacto es voleyfuego@gmail.com.
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie con **Buscar** y **Limpiar**, ordenar la lista con **Cerca de mí**, y abre la ficha de cada cancha con el enlace para llegar. Para cualquier consulta, el contacto es voleyfuego@gmail.com.
 
 La app está hecha con Nuxt 4 y Vue 3. El mapa usa Leaflet y OpenStreetMap, sin clave.
 
@@ -53,7 +53,7 @@ Una cancha nueva queda pendiente. Quien la registra ve que quedó en revisión. 
 
 ## Editar, aprobar e inactivar
 
-Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. El mismo panel lista los reportes en dos pestañas: primero los no atendidos y después los atendidos. Cada reporte muestra una etiqueta de leído o no leído y se abre para ver el tipo y el detalle. Al abrirlo queda leído. Dentro de cada pestaña, los no leídos van primero. El botón Atendido lo pasa a la pestaña de atendidos. Los reportes se guardan en la base. No se envían por correo. La ficha pública no pide la contraseña y no muestra la revisión.
+Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. Al editar, **Poner primera** y las flechas cambian el orden de las fotos, que se guarda con **Guardar cambios**. La primera foto es la de la tarjeta y la que abre la ficha. El mismo panel lista los reportes en dos pestañas: primero los no atendidos y después los atendidos. Cada reporte muestra una etiqueta de leído o no leído y se abre para ver el tipo y el detalle. Al abrirlo queda leído. Dentro de cada pestaña, los no leídos van primero. El botón Atendido lo pasa a la pestaña de atendidos. Los reportes se guardan en la base. No se envían por correo. La ficha pública no pide la contraseña y no muestra la revisión.
 
 En el sitio publicado, con HTTPS, la cookie de edición va marcada como segura.
 
