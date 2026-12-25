@@ -2,7 +2,9 @@
   <div class="page detail-page">
     <p v-if="error" class="banner banner-error">No encontramos ese lugar o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
-      <img :src="lugar.foto" :alt="lugar.nombre" class="detail-photo" />
+      <div class="detail-photo-wrap">
+        <img :src="lugar.foto" :alt="lugar.nombre" class="detail-photo" />
+      </div>
       <div class="detail-body">
         <p class="eyebrow">{{ lugar.distrito }} · {{ superficieLabel }}</p>
         <h1>{{ lugar.nombre }}</h1>
