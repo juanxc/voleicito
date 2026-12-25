@@ -38,9 +38,14 @@
           <option value="indoor">Indoor</option>
         </select>
       </label>
-      <button type="button" class="filter-action" @click="buscarCerca">Cerca de mí</button>
     </section>
 
+    <p class="cerca-row">
+      <button type="button" class="cerca-btn" @click="buscarCerca">
+        <span aria-hidden="true">📍</span>
+        Ordenar cerca de mí
+      </button>
+    </p>
     <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>
     <p v-if="error" class="banner banner-error">No se pudo cargar la lista de canchas. Intenta de nuevo en un momento.</p>
     <p v-else-if="!pending && lugares.length === 0" class="banner">Todavía no hay canchas registradas.</p>

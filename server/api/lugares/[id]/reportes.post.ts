@@ -23,7 +23,9 @@ export default defineEventHandler(async (event) => {
     id: randomUUID(),
     motivo,
     detalle,
-    creadoEn: new Date().toISOString()
+    creadoEn: new Date().toISOString(),
+    leido: false,
+    atendido: false
   }
   await agregarReporte(lugar.id, reporte)
   setResponseStatus(event, 201)

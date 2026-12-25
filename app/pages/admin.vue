@@ -33,9 +33,15 @@
             <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
           </div>
           <div class="detail-actions">
-            <NuxtLink class="btn btn-secondary" :to="`/lugares/${lugar.id}`">Ver ficha</NuxtLink>
-            <button type="button" class="btn" @click="cambiar(lugar.id, 'aprobar')">Aprobar</button>
-            <button type="button" class="btn btn-secondary" @click="abrirEdicion(lugar.id)">Editar</button>
+            <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
+              <span aria-hidden="true">👁</span> Ver ficha
+            </NuxtLink>
+            <button type="button" class="btn btn-panel" @click="cambiar(lugar.id, 'aprobar')">
+              <span aria-hidden="true">✓</span> Aprobar
+            </button>
+            <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
+              <span aria-hidden="true">✎</span> Editar
+            </button>
           </div>
         </div>
         <FormularioEdicion
@@ -56,24 +62,28 @@
             <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
           </div>
           <div class="detail-actions">
-            <NuxtLink class="btn btn-secondary" :to="`/lugares/${lugar.id}`">Ver ficha</NuxtLink>
+            <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
+              <span aria-hidden="true">👁</span> Ver ficha
+            </NuxtLink>
             <button
               v-if="lugar.activa"
               type="button"
-              class="btn btn-secondary"
+              class="btn btn-panel btn-secondary"
               @click="cambiar(lugar.id, 'inactivar')"
             >
-              Inactivar
+              <span aria-hidden="true">⏸</span> Inactivar
             </button>
             <button
               v-else
               type="button"
-              class="btn"
+              class="btn btn-panel"
               @click="cambiar(lugar.id, 'activar')"
             >
-              Reactivar
+              <span aria-hidden="true">▶</span> Reactivar
             </button>
-            <button type="button" class="btn btn-secondary" @click="abrirEdicion(lugar.id)">Editar</button>
+            <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
+              <span aria-hidden="true">✎</span> Editar
+            </button>
           </div>
         </div>
         <FormularioEdicion
@@ -85,11 +95,59 @@
       </article>
 
       <h2>Reportes</h2>
-      <p v-if="!reportes.length" class="banner">No hay reportes.</p>
-      <article v-for="reporte in reportes" :key="reporte.id" class="admin-card reporte-card">
-        <div>
-          <p class="reporte-descripcion">{{ reporte.descripcion }}</p>
-          <NuxtLink :to="`/lugares/${reporte.lugarId}`">{{ reporte.nombre }}</NuxtLink>
+      <div class="report-tabs" role="tablist" aria-label="Reportes">
+        <button
+          type="button"
+          class="report-tab"
+          :class="{ 'report-tab-activa': pestanaReportes === 'pendientes' }"
+          role="tab"
+          :aria-selected="pestanaReportes === 'pendientes'"
+          @click="pestanaReportes = 'pendientes'"
+        >
+          No atendidos
+        </button>
+        <button
+          type="button"
+          class="report-tab"
+          :class="{ 'report-tab-activa': pestanaReportes === 'atendidos' }"
+          role="tab"
+          :aria-selected="pestanaReportes === 'atendidos'"
+          @click="pestanaReportes = 'atendidos'"
+        >
+          Atendidos
+        </button>
+      </div>
+      <p v-if="!reportesVisibles.length" class="banner">
+        {{ pestanaReportes === 'pendientes' ? 'No hay reportes sin atender.' : 'No hay reportes atendidos.' }}
+      </p>
+      <article v-for="reporte in reportesVisibles" :key="reporte.id" class="admin-card-wrap reporte-card">
+        <button
+          type="button"
+          class="reporte-abrir"
+          :aria-expanded="reporteAbierto === reporte.id"
+          @click="abrirReporte(reporte.id)"
+        >
+          <span>
+            <strong>{{ reporte.nombre }}</strong>
+            <span class="reporte-resumen">{{ reporte.tipo }} · {{ reporte.leido ? 'Leído' : 'No leído' }}</span>
+          </span>
+          <span aria-hidden="true">{{ reporteAbierto === reporte.id ? '▴' : '▾' }}</span>
+        </button>
+        <div v-if="reporteAbierto === reporte.id" class="reporte-detalle">
+          <p><strong>Tipo de reporte:</strong> {{ reporte.tipo }}</p>
+          <p><strong>Detalle:</strong> {{ reporte.detalle || 'Sin detalle.' }}</p>
+          <NuxtLink :to="`/lugares/${reporte.lugarId}`">Ver cancha</NuxtLink>
+          <div class="detail-actions">
+            <button type="button" class="btn btn-panel" @click="marcarReporte(reporte.id, { atendido: true })">
+              <span aria-hidden="true">✓</span> Atendido
+            </button>
+            <button type="button" class="btn btn-panel btn-secondary" @click="marcarReporte(reporte.id, { leido: true })">
+              <span aria-hidden="true">◉</span> Leído
+            </button>
+            <button type="button" class="btn btn-panel btn-secondary" @click="marcarReporte(reporte.id, { leido: false })">
+              <span aria-hidden="true">○</span> No leído
+            </button>
+          </div>
         </div>
       </article>
     </section>
@@ -107,6 +165,8 @@ const clave = ref('')
 const mensaje = ref('')
 const errorAccion = ref(false)
 const editandoId = ref('')
+const pestanaReportes = ref<'pendientes' | 'atendidos'>('pendientes')
+const reporteAbierto = ref('')
 
 const pendientes = computed(() => lugares.value.filter((lugar) => lugar.revision === 'pendiente'))
 const revisadas = computed(() => lugares.value.filter((lugar) => lugar.revision === 'aprobada'))
@@ -122,11 +182,17 @@ const reportes = computed(() =>
         id: reporte.id,
         lugarId: lugar.id,
         nombre: lugar.nombre,
-        descripcion: reporte.detalle.trim() || motivos[reporte.motivo] || reporte.motivo,
+        tipo: motivos[reporte.motivo] || reporte.motivo,
+        detalle: reporte.detalle,
+        leido: Boolean(reporte.leido),
+        atendido: Boolean(reporte.atendido),
         creadoEn: reporte.creadoEn
       }))
     )
     .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+)
+const reportesVisibles = computed(() =>
+  reportes.value.filter((reporte) => pestanaReportes.value === 'atendidos' ? reporte.atendido : !reporte.atendido)
 )
 
 async function cargar() {
@@ -140,6 +206,10 @@ function reemplazar(actualizado: Lugar) {
 
 function abrirEdicion(id: string) {
   editandoId.value = editandoId.value === id ? '' : id
+}
+
+function abrirReporte(id: string) {
+  reporteAbierto.value = reporteAbierto.value === id ? '' : id
 }
 
 async function entrar() {
@@ -165,6 +235,19 @@ async function cambiar(id: string, accion: 'aprobar' | 'inactivar' | 'activar') 
     errorAccion.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
     mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo actualizar la cancha.'
+  }
+}
+
+async function marcarReporte(id: string, cambios: { leido?: boolean; atendido?: boolean }) {
+  mensaje.value = ''
+  errorAccion.value = false
+  try {
+    await $fetch(`/api/admin/reportes/${id}`, { method: 'POST', body: cambios })
+    await cargar()
+  } catch (err: unknown) {
+    errorAccion.value = true
+    const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo actualizar el reporte.'
   }
 }
 

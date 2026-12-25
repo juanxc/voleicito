@@ -3,9 +3,7 @@
     <Cabecera />
     <slot />
     <footer class="site-footer">
-      © IMCC
-      ·
-      <a href="mailto:voleyfuego@gmail.com">voleyfuego@gmail.com</a>
+      © IMCC · voleyfuego@gmail.com
     </footer>
   </div>
 </template>

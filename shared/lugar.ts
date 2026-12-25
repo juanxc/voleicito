@@ -21,6 +21,8 @@ export type ReporteLugar = {
   motivo: string
   detalle: string
   creadoEn: string
+  leido: boolean
+  atendido: boolean
 }
 
 export type FotoLugar = {
