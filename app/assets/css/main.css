@@ -50,8 +50,23 @@ a {
   color: var(--muted);
 }
 
-.cerca-row {
+.orden-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.55rem;
   margin: 0 0 0.8rem;
+}
+
+.orden-label {
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.cerca-btn {
+  padding: 0.42rem 0.8rem;
+  font-size: 0.9rem;
 }
 
 .site-header {
@@ -202,7 +217,7 @@ h1 {
 
 .filters {
   display: grid;
-  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
   align-items: end;
   margin-bottom: 1rem;
@@ -211,6 +226,19 @@ h1 {
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: 0 8px 24px rgba(74, 39, 68, 0.06);
+}
+
+.filters-campos {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.filter-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .filters label,
@@ -659,11 +687,17 @@ fieldset.form-field legend {
 
 @media (max-width: 860px) {
   .filters,
+  .filters-campos,
   .venue-list,
   .venue-card,
   .detail-card,
   .time-row {
     grid-template-columns: 1fr;
+  }
+
+  .filter-actions {
+    flex-direction: row;
+    justify-content: flex-end;
   }
 
   .site-header {

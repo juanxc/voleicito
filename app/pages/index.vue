@@ -6,46 +6,46 @@
       <p class="lead">Busca por distrito, día, hora, nivel o superficie. Abre una cancha para ver cómo llegar.</p>
     </section>
 
-    <section class="filters" aria-label="Filtros de búsqueda">
-      <label>
-        Buscar
-        <input v-model="busqueda" type="search" placeholder="Nombre, dirección o distrito" />
-      </label>
-      <label>
-        Día
-        <select v-model="dia">
-          <option value="">Todos</option>
-          <option v-for="item in DIAS" :key="item" :value="item">{{ item }}</option>
-        </select>
-      </label>
-      <label>
-        Hora
-        <input v-model="hora" type="time" />
-      </label>
-      <label>
-        Nivel
-        <select v-model="nivel">
-          <option value="">Todos</option>
-          <option v-for="item in NIVELES" :key="item" :value="item">{{ item }}</option>
-        </select>
-      </label>
-      <label>
-        Superficie
-        <select v-model="superficie">
-          <option value="">Todas</option>
-          <option value="losa">Losa</option>
-          <option value="playa">Playa</option>
-          <option value="indoor">Indoor</option>
-        </select>
-      </label>
-    </section>
+    <form class="filters" aria-label="Filtros de búsqueda" @submit.prevent="aplicarFiltros">
+      <div class="filters-campos">
+        <label>
+          Nombre
+          <input v-model="borrador.busqueda" type="search" placeholder="Nombre, dirección o distrito" />
+        </label>
+        <label>
+          Día
+          <select v-model="borrador.dia">
+            <option value="">Todos</option>
+            <option v-for="item in DIAS" :key="item" :value="item">{{ item }}</option>
+          </select>
+        </label>
+        <label>
+          Hora
+          <input v-model="borrador.hora" type="time" />
+        </label>
+        <label>
+          Nivel
+          <select v-model="borrador.nivel">
+            <option value="">Todos</option>
+            <option v-for="item in NIVELES" :key="item" :value="item">{{ item }}</option>
+          </select>
+        </label>
+        <label>
+          Superficie
+          <select v-model="borrador.superficie">
+            <option value="">Todas</option>
+            <option value="losa">Losa</option>
+            <option value="playa">Playa</option>
+            <option value="indoor">Indoor</option>
+          </select>
+        </label>
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn">Buscar</button>
+        <button type="button" class="btn btn-secondary" @click="limpiarFiltros">Limpiar</button>
+      </div>
+    </form>
 
-    <p class="cerca-row">
-      <button type="button" class="btn cerca-btn" @click="buscarCerca">
-        Cerca de mí
-      </button>
-    </p>
-    <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>
     <p v-if="error" class="banner banner-error">No se pudo cargar la lista de canchas. Intenta de nuevo en un momento.</p>
     <p v-else-if="!pending && lugares.length === 0" class="banner">Todavía no hay canchas registradas.</p>
     <p v-else-if="!pending && filtrados.length === 0" class="banner">Ninguna cancha coincide con esos filtros.</p>
@@ -59,6 +59,14 @@
       />
     </ClientOnly>
 
+    <div v-if="!error && lugares.length > 0" class="orden-row">
+      <span class="orden-label">Orden</span>
+      <button type="button" class="btn btn-secondary cerca-btn" @click="buscarCerca">
+        Cerca de mí
+      </button>
+    </div>
+    <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>
+
     <section class="venue-list">
       <Lugar v-for="lugar in filtrados" :key="lugar.id" :lugar="lugar" />
     </section>
@@ -68,16 +76,25 @@
 <script setup lang="ts">
 import { DIAS, NIVELES, type Lugar as LugarTipo } from '../../shared/lugar'
 
+type Filtros = {
+  busqueda: string
+  dia: string
+  hora: string
+  nivel: string
+  superficie: string
+}
+
+function filtrosVacios(): Filtros {
+  return { busqueda: '', dia: '', hora: '', nivel: '', superficie: '' }
+}
+
 const { data, error, pending } = await useFetch<LugarTipo[]>('/api', {
   default: () => []
 })
 
 const lugares = computed(() => data.value || [])
-const busqueda = ref('')
-const dia = ref('')
-const hora = ref('')
-const nivel = ref('')
-const superficie = ref('')
+const borrador = reactive(filtrosVacios())
+const aplicados = reactive(filtrosVacios())
 const userLat = ref<number | null>(null)
 const userLng = ref<number | null>(null)
 const ubicacionMensaje = ref('')
@@ -97,18 +114,31 @@ function distanciaKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+function aplicarFiltros() {
+  aplicados.busqueda = borrador.busqueda
+  aplicados.dia = borrador.dia
+  aplicados.hora = borrador.hora
+  aplicados.nivel = borrador.nivel
+  aplicados.superficie = borrador.superficie
+}
+
+function limpiarFiltros() {
+  Object.assign(borrador, filtrosVacios())
+  Object.assign(aplicados, filtrosVacios())
+}
+
 const filtrados = computed(() => {
-  const texto = busqueda.value.trim().toLowerCase()
+  const texto = aplicados.busqueda.trim().toLowerCase()
   const lista = lugares.value.filter((lugar) => {
     const hayTexto =
       !texto ||
       `${lugar.nombre} ${lugar.direccion} ${lugar.distrito}`.toLowerCase().includes(texto)
-    const hayDia = !dia.value || lugar.dias.includes(dia.value as LugarTipo['dias'][number])
+    const hayDia = !aplicados.dia || lugar.dias.includes(aplicados.dia as LugarTipo['dias'][number])
     const hayHora =
-      !hora.value ||
-      (minutos(lugar.horaDesde) <= minutos(hora.value) && minutos(hora.value) <= minutos(lugar.horaHasta))
-    const hayNivel = !nivel.value || lugar.nivel === nivel.value
-    const haySuperficie = !superficie.value || lugar.superficie === superficie.value
+      !aplicados.hora ||
+      (minutos(lugar.horaDesde) <= minutos(aplicados.hora) && minutos(aplicados.hora) <= minutos(lugar.horaHasta))
+    const hayNivel = !aplicados.nivel || lugar.nivel === aplicados.nivel
+    const haySuperficie = !aplicados.superficie || lugar.superficie === aplicados.superficie
     return hayTexto && hayDia && hayHora && hayNivel && haySuperficie
   })
 
