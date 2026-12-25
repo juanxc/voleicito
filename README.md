@@ -2,21 +2,27 @@
 
 > Encuentra donde jugar voley
 
+## Requisitos
+
+- Node.js 22.22.3+, 24.15.0+ o 26+
+
 ## Build Setup
 
-``` bash
+```bash
 # install dependencies
-$ npm install
+npm install
 
 # serve with hot reload at localhost:3000
-$ npm run dev
+npm run dev
 
 # build for production and launch server
-$ npm run build
-$ npm start
+npm run build
+npm run preview
 
 # generate static project
-$ npm run generate
+npm run generate
 ```
 
-For detailed explanation on how things work, checkout [Nuxt.js docs](https://nuxtjs.org).
+La lista de lugares se pide a `http://localhost:4000/api`. El formulario de registro se muestra, pero todavía no guarda.
+
+Documentación de Nuxt: [https://nuxt.com](https://nuxt.com).

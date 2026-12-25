@@ -1,0 +1,183 @@
+:root {
+  color: #1f2a33;
+  background: #f4f6f8;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #f4f6f8;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.page {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+.home-header,
+.register-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  margin: 0;
+  font-weight: 300;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  color: #35495e;
+  letter-spacing: 1px;
+}
+
+.subtitle {
+  margin: 0.25rem 0 1rem;
+  font-weight: 300;
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  color: #526488;
+}
+
+.lead {
+  margin: 0.75rem auto 0;
+  max-width: 40rem;
+  color: #526488;
+}
+
+.cabecera {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 6px;
+  background: #0d6e6e;
+  color: #fff;
+  text-decoration: none;
+  padding: 0.65rem 1.1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: #0a5858;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.venue-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.venue-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #d7dee6;
+  border-radius: 10px;
+}
+
+.venue-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  object-fit: cover;
+}
+
+.venue-details {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.venue-details li {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #e6ebf0;
+}
+
+.venue-details li:last-child {
+  border-bottom: 0;
+}
+
+.venue-name {
+  background: #0d6e6e;
+  color: #fff;
+  font-weight: 600;
+}
+
+.register-form {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.25rem;
+  background: #fff;
+  border: 1px solid #d7dee6;
+  border-radius: 10px;
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field > label,
+.time-row label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #c5d0db;
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+.time-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.time-row label {
+  margin-bottom: 0;
+}
+
+@media (max-width: 720px) {
+  .venue-card {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecera {
+    justify-content: center;
+  }
+
+  .time-row {
+    grid-template-columns: 1fr;
+  }
+}
