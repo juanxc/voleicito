@@ -39,6 +39,15 @@ a {
 
 .app-shell {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.site-footer {
+  margin-top: auto;
+  padding: 1rem 1.25rem 1.4rem;
+  text-align: center;
+  color: var(--muted);
 }
 
 .site-header {
