@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 
 export default defineEventHandler(async (event) => {
-  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
+  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: true })
   await exigirTurnstile(event, datos.turnstile)
   const coords = await geocodeDireccion(datos.direccion, datos.distrito)
   const lugar = {
@@ -26,6 +26,9 @@ export default defineEventHandler(async (event) => {
     uploadToken: randomUUID()
   }
   await guardarLugar(lugar)
+  if (datos.foto) {
+    await agregarFotoConvertida(event, lugar, datos.foto)
+  }
   setResponseStatus(event, 201)
   return {
     id: lugar.id,

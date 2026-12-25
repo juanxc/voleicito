@@ -186,12 +186,13 @@ async function guardar() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
+  body.set('foto', fotos.value[0])
   if (turnstileToken.value) body.set('cf-turnstile-response', turnstileToken.value)
 
   guardando.value = true
   try {
     const creado = await $fetch<{ id: string; uploadToken: string }>('/api', { method: 'POST', body })
-    for (const foto of fotos.value) {
+    for (const foto of fotos.value.slice(1)) {
       const extra = new FormData()
       extra.set('foto', foto)
       extra.set('uploadToken', creado.uploadToken)
