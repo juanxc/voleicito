@@ -69,6 +69,7 @@ export type Lugar = {
   reportes: ReporteLugar[]
   revision: RevisionLugar
   activa: boolean
+  creadoEn?: string
 }
 
 export function fotosDe(lugar: Pick<Lugar, 'foto' | 'fotos'>): FotoLugar[] {

@@ -1,6 +1,6 @@
 # voleicito
 
-voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie con **Buscar** y **Limpiar**, ordenar la lista con **Cerca de mí**, y abre la ficha de cada cancha con el enlace para llegar. Para cualquier consulta, el contacto es voleyfuego@gmail.com.
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie con **Buscar** y **Limpiar**, ordenar la lista con **Cerca de mí** (sin eso, las canchas registradas más recientemente van primero), y abre la ficha de cada cancha con el enlace para llegar. Para cualquier consulta, el contacto es voleyfuego@gmail.com.
 
 La app está hecha con Nuxt 4 y Vue 3. El mapa usa Leaflet y OpenStreetMap, sin clave.
 

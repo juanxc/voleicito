@@ -44,6 +44,7 @@ export type LugarGuardado = {
   revision: RevisionLugar
   activa: boolean
   uploadToken: string | null
+  creadoEn?: string
 }
 
 type LugarAntiguo = Partial<LugarGuardado> & {
@@ -86,7 +87,8 @@ export function presentarLugar(lugar: LugarGuardado): Lugar {
     lng: lugar.lng,
     reportes: lugar.reportes,
     revision: lugar.revision,
-    activa: lugar.activa
+    activa: lugar.activa,
+    creadoEn: lugar.creadoEn || ''
   }
 }
 
@@ -128,7 +130,8 @@ function normalizar(raw: LugarAntiguo): LugarGuardado {
     reportes: Array.isArray(raw.reportes) ? raw.reportes.map((reporte) => normalizarReporte(reporte)) : [],
     revision: raw.revision === 'pendiente' ? 'pendiente' : 'aprobada',
     activa: raw.activa !== false,
-    uploadToken: raw.uploadToken || null
+    uploadToken: raw.uploadToken || null,
+    creadoEn: String(raw.creadoEn || '')
   }
 }
 
@@ -221,7 +224,8 @@ function filaALugar(fila: Record<string, unknown>, reportes: ReporteLugar[]): Lu
     reportes,
     revision: fila.revision === 'pendiente' ? 'pendiente' : 'aprobada',
     activa: Boolean(fila.activa),
-    uploadToken: fila.upload_token ? String(fila.upload_token) : null
+    uploadToken: fila.upload_token ? String(fila.upload_token) : null,
+    creadoEn: fila.creado_en ? new Date(String(fila.creado_en)).toISOString() : ''
   }
 }
 

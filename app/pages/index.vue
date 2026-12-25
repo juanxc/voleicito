@@ -148,7 +148,7 @@ const filtrados = computed(() => {
   })
 
   if (userLat.value == null || userLng.value == null) {
-    return lista
+    return [...lista].sort((a, b) => (b.creadoEn || '').localeCompare(a.creadoEn || ''))
   }
 
   return [...lista].sort((a, b) => {

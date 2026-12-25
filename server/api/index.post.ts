@@ -26,7 +26,8 @@ export default defineEventHandler(async (event) => {
     reportes: [],
     revision: 'pendiente' as const,
     activa: false,
-    uploadToken: randomUUID()
+    uploadToken: randomUUID(),
+    creadoEn: new Date().toISOString()
   }
   await guardarLugar(lugar)
   if (datos.foto) {
