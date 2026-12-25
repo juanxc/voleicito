@@ -41,9 +41,8 @@
     </section>
 
     <p class="cerca-row">
-      <button type="button" class="cerca-btn" @click="buscarCerca">
-        <span aria-hidden="true">📍</span>
-        Ordenar cerca de mí
+      <button type="button" class="btn cerca-btn" @click="buscarCerca">
+        Cerca de mí
       </button>
     </p>
     <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>

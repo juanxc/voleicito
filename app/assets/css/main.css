@@ -54,23 +54,6 @@ a {
   margin: 0 0 0.8rem;
 }
 
-.cerca-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--brand-dark);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.cerca-btn:hover {
-  text-decoration: underline;
-}
-
 .site-header {
   display: flex;
   justify-content: space-between;
