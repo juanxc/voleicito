@@ -65,6 +65,15 @@ El frontend y la API se publican en Cloudflare Workers. El comando de construcci
 npm run build
 ```
 
-Ese comando usa el preset `cloudflare_module`. Conecta el repositorio de GitHub en Cloudflare para que cada push construya y publique. En el Worker activa el binding de Images. Las variables de Neon, Turnstile y la contraseña se cargan en Cloudflare, no en el repositorio.
+Ese comando usa el preset `cloudflare_module`. En el Worker activa el binding de Images. Las variables de Neon, Turnstile y la contraseña se cargan en Cloudflare como secretos (`npx wrangler secret put NOMBRE`), no en el repositorio.
+
+Cada push a `master` construye y publica el Worker `voleicito` con la acción `.github/workflows/deploy.yml`. También se puede lanzar a mano desde la pestaña Actions. La acción no toca los secretos del Worker: `wrangler deploy` los conserva, y `keep_vars` en `wrangler.jsonc` conserva también las variables puestas en el panel de Cloudflare.
+
+Para que funcione, crea una sola vez el secreto de GitHub:
+
+1. En Cloudflare, ve a **My Profile → API Tokens → Create Token** y usa la plantilla **Edit Cloudflare Workers**, limitada a tu cuenta.
+2. En GitHub, ve al repositorio, **Settings → Secrets and variables → Actions → New repository secret**, con el nombre `CLOUDFLARE_API_TOKEN` y el token como valor.
+
+No conectes además el repositorio en Cloudflare (Workers Builds), o cada push publicaría dos veces.
 
 Las fotos públicas se piden al propio sitio. El Worker las lee del bucket privado y las guarda con la Cache API. Una foto de cancha pendiente o inactiva no entra en esa caché pública.
