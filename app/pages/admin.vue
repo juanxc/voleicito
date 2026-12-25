@@ -4,7 +4,7 @@
       <h1>{{ sesionAbierta ? 'Panel' : 'Ingresar' }}</h1>
       <p class="lead">
         {{ sesionAbierta
-          ? 'Aprueba una cancha nueva, inactívala, vuelve a activarla o edita sus datos.'
+          ? 'Aprueba una cancha nueva, inactívala, vuelve a activarla, edita sus datos o revisa los reportes.'
           : 'Ingresa la contraseña de administración para revisar las canchas.' }}
       </p>
     </header>
@@ -83,6 +83,15 @@
           @cerrar="editandoId = ''"
         />
       </article>
+
+      <h2>Reportes</h2>
+      <p v-if="!reportes.length" class="banner">No hay reportes.</p>
+      <article v-for="reporte in reportes" :key="reporte.id" class="admin-card reporte-card">
+        <div>
+          <p class="reporte-descripcion">{{ reporte.descripcion }}</p>
+          <NuxtLink :to="`/lugares/${reporte.lugarId}`">{{ reporte.nombre }}</NuxtLink>
+        </div>
+      </article>
     </section>
   </div>
 </template>
@@ -101,6 +110,24 @@ const editandoId = ref('')
 
 const pendientes = computed(() => lugares.value.filter((lugar) => lugar.revision === 'pendiente'))
 const revisadas = computed(() => lugares.value.filter((lugar) => lugar.revision === 'aprobada'))
+const motivos: Record<string, string> = {
+  'datos-viejos': 'Los datos están viejos',
+  'datos-incorrectos': 'La dirección u horario no coinciden',
+  cerrado: 'La cancha está cerrada'
+}
+const reportes = computed(() =>
+  lugares.value
+    .flatMap((lugar) =>
+      (lugar.reportes || []).map((reporte) => ({
+        id: reporte.id,
+        lugarId: lugar.id,
+        nombre: lugar.nombre,
+        descripcion: reporte.detalle.trim() || motivos[reporte.motivo] || reporte.motivo,
+        creadoEn: reporte.creadoEn
+      }))
+    )
+    .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
+)
 
 async function cargar() {
   if (!sesionAbierta.value) return

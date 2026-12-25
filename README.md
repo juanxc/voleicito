@@ -1,6 +1,6 @@
 # voleicito
 
-voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada cancha con el enlace para llegar.
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada cancha con el enlace para llegar. Para cualquier consulta, el contacto es voleyfuego@gmail.com.
 
 La app está hecha con Nuxt 4 y Vue 3. El mapa usa Leaflet y OpenStreetMap, sin clave.
 
@@ -45,7 +45,7 @@ Si `NUXT_ADMIN_PASSWORD` está vacía, nadie puede editar, aprobar ni inactivar.
 
 ## Registro, revisión y fotos
 
-Cualquiera puede registrar una cancha. Si el enlace de Google Maps trae coordenadas, el pin se coloca ahí; si no, se usa la dirección. En el registro y en la edición se puede arrastrar el pin en el mapa de OpenStreetMap antes de guardar. **Cómo llegar** sigue abriendo Google Maps. Hacen falta de 1 a 3 fotos, en JPG, PNG, WebP, HEIC o HEIF, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP, sin recortar: un archivo para la ficha, con el lado más largo de hasta 1600 px, y otro para la tarjeta, de hasta 1200 px. El recorte centrado lo sigue haciendo el diseño actual.
+Cualquiera puede registrar una cancha. Si el enlace de Google Maps trae coordenadas, el pin se coloca ahí; si no, se usa la dirección. En el registro y en la edición se puede arrastrar el pin en el mapa de OpenStreetMap antes de guardar. **Cómo llegar** sigue abriendo Google Maps. Hacen falta de 1 a 3 fotos, en JPG, PNG, WebP, HEIC o HEIF, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP y la recorta al centro en horizontal 4:3, el tamaño normal de una foto de celular: 1600×1200 para la ficha y 1200×900 para la tarjeta. La ficha y las tarjetas muestran todas las fotos con esas mismas proporciones.
 
 El registro usa Turnstile. El servidor valida el token antes de guardar. Sin las claves, en tu máquina el registro local puede probarse; en el sitio publicado el registro queda cerrado hasta configurar Turnstile.
 
@@ -53,7 +53,7 @@ Una cancha nueva queda pendiente. Quien la registra ve que quedó en revisión. 
 
 ## Editar, aprobar e inactivar
 
-Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. La ficha pública no pide la contraseña y no muestra la revisión.
+Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. El mismo panel lista los reportes, con la descripción y un enlace a la cancha. Los reportes se guardan en la base. No se envían por correo. La ficha pública no pide la contraseña y no muestra la revisión.
 
 En el sitio publicado, con HTTPS, la cookie de edición va marcada como segura.
 

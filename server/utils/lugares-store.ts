@@ -254,9 +254,38 @@ async function importarNeonSiVacio(event: H3Event | null) {
   }
 }
 
+async function asegurarReportesLocales() {
+  if (!process.versions?.node) return
+  const origen = (await leerJson(archivoLocal)) || (await leerJson(archivoOrigen)) || []
+  if (!origen.length) return
+  await asegurarEsquema()
+  const sql = sqlNeon()
+  for (const item of origen) {
+    const lugarId = String(item.id || '')
+    if (!lugarId || !Array.isArray(item.reportes) || item.reportes.length === 0) continue
+    const existe = await sql`SELECT id FROM lugares WHERE id = ${lugarId}`
+    if (!existe.length) continue
+    for (const reporte of item.reportes) {
+      if (!reporte?.id || !reporte.motivo) continue
+      await sql`
+        INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en)
+        VALUES (
+          ${reporte.id},
+          ${lugarId},
+          ${reporte.motivo},
+          ${reporte.detalle || ''},
+          ${reporte.creadoEn || new Date().toISOString()}
+        )
+        ON CONFLICT (id) DO NOTHING
+      `
+    }
+  }
+}
+
 export async function readLugares(event?: H3Event): Promise<LugarGuardado[]> {
   if (usaNeon()) {
     await importarNeonSiVacio(event || null)
+    await asegurarReportesLocales()
     return await leerNeon()
   }
   if (!process.versions?.node) {

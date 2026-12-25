@@ -8,8 +8,10 @@ import type { H3Event } from 'h3'
 const execFileAsync = promisify(execFile)
 
 export const FOTO_MAX_BYTES = 7_000_000
-export const LADO_FICHA = 1600
-export const LADO_TARJETA = 1200
+export const ANCHO_FICHA = 1600
+export const ALTO_FICHA = 1200
+export const ANCHO_TARJETA = 1200
+export const ALTO_TARJETA = 900
 
 const TIPOS = new Set([
   'image/jpeg',
@@ -25,7 +27,7 @@ const EXTENSIONES = /\.(jpe?g|png|webp|heic|heif|hif)$/i
 type ImagesBinding = {
   info: (input: ReadableStream | ArrayBuffer | Uint8Array) => Promise<{ width: number; height: number }>
   input: (input: ReadableStream | ArrayBuffer | Uint8Array) => {
-    transform: (options: { width?: number; height?: number }) => {
+    transform: (options: { width?: number; height?: number; fit?: string; gravity?: string }) => {
       output: (options: { format: string; quality?: number }) => Promise<{ response: () => Response }>
     }
     output: (options: { format: string; quality?: number }) => Promise<{ response: () => Response }>
@@ -81,39 +83,30 @@ function bindingImagenes(event: H3Event) {
   return env?.IMAGES
 }
 
-async function webpConImages(images: ImagesBinding, data: Uint8Array, ladoMaximo: number) {
-  const info = await images.info(data)
-  const lado = Math.max(info.width, info.height)
-  const handle = images.input(data)
-  const salida =
-    lado > ladoMaximo
-      ? info.width >= info.height
-        ? handle.transform({ width: ladoMaximo })
-        : handle.transform({ height: ladoMaximo })
-      : handle
-  const resultado = await salida.output({ format: 'image/webp', quality: 80 })
+async function webpConImages(images: ImagesBinding, data: Uint8Array, ancho: number, alto: number) {
+  const resultado = await images
+    .input(data)
+    .transform({ width: ancho, height: alto, fit: 'cover', gravity: 'center' })
+    .output({ format: 'image/webp', quality: 80 })
   const respuesta = resultado.response()
   return new Uint8Array(await respuesta.arrayBuffer())
 }
 
-async function webpLocal(data: Uint8Array, ladoMaximo: number) {
+async function webpLocal(data: Uint8Array, ancho: number, alto: number) {
   const cargar = new Function('return import("sharp")') as () => Promise<typeof import('sharp')>
   const sharp = (await cargar()).default
-  const imagen = sharp(data, { failOn: 'none' }).rotate()
-  const meta = await imagen.metadata()
-  const ancho = meta.width || 0
-  const alto = meta.height || 0
-  const lado = Math.max(ancho, alto)
-  const redimensionada =
-    lado > ladoMaximo
-      ? imagen.resize({
-          width: ancho >= alto ? ladoMaximo : undefined,
-          height: alto > ancho ? ladoMaximo : undefined,
-          fit: 'inside',
-          withoutEnlargement: true
-        })
-      : imagen
-  return new Uint8Array(await redimensionada.webp({ quality: 80 }).toBuffer())
+  return new Uint8Array(
+    await sharp(data, { failOn: 'none' })
+      .rotate()
+      .resize({
+        width: ancho,
+        height: alto,
+        fit: 'cover',
+        position: 'centre'
+      })
+      .webp({ quality: 80 })
+      .toBuffer()
+  )
 }
 
 export async function convertirFoto(event: H3Event, data: Buffer | Uint8Array) {
@@ -121,15 +114,15 @@ export async function convertirFoto(event: H3Event, data: Buffer | Uint8Array) {
   const images = bindingImagenes(event)
   if (images) {
     return {
-      ficha: await webpConImages(images, bytes, LADO_FICHA),
-      tarjeta: await webpConImages(images, bytes, LADO_TARJETA)
+      ficha: await webpConImages(images, bytes, ANCHO_FICHA, ALTO_FICHA),
+      tarjeta: await webpConImages(images, bytes, ANCHO_TARJETA, ALTO_TARJETA)
     }
   }
   if (process.versions?.node) {
     const fuente = esHeic(bytes) ? await jpegDesdeHeic(bytes) : bytes
     return {
-      ficha: await webpLocal(fuente, LADO_FICHA),
-      tarjeta: await webpLocal(fuente, LADO_TARJETA)
+      ficha: await webpLocal(fuente, ANCHO_FICHA, ALTO_FICHA),
+      tarjeta: await webpLocal(fuente, ANCHO_TARJETA, ALTO_TARJETA)
     }
   }
   throw createError({

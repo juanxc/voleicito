@@ -3,7 +3,7 @@
     <p v-if="error" class="banner banner-error">No encontramos esa cancha o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
       <div class="detail-photo-wrap">
-        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" />
+        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" width="1600" height="1200" />
         <div v-if="fotos.length > 1" class="photo-carousel">
           <button type="button" class="btn btn-secondary" @click="moverFoto(-1)">Anterior</button>
           <span>{{ indiceFoto + 1 }} de {{ fotos.length }}</span>

@@ -1,6 +1,6 @@
 <template>
   <NuxtLink :to="`/lugares/${lugar.id}`" class="venue-card">
-    <img :src="fotoTarjeta(lugar)" :alt="lugar.nombre" />
+    <img :src="fotoTarjeta(lugar)" :alt="lugar.nombre" width="1200" height="900" />
     <div class="venue-body">
       <p class="venue-kicker">{{ lugar.distrito }} · {{ superficieLabel }}</p>
       <h3>{{ lugar.nombre }}</h3>
