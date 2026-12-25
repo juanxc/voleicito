@@ -1,6 +1,6 @@
 # voleicito
 
-voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada lugar con el enlace para llegar.
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada cancha con el enlace para llegar.
 
 La app está hecha con Nuxt 4 y Vue 3. El mapa usa Leaflet y OpenStreetMap, sin clave.
 
@@ -19,7 +19,7 @@ La app queda en [http://localhost:3000](http://localhost:3000).
 
 Si faltan las claves de Neon, `npm run dev` usa un modo local. Lee `.data/lugares.json` sin borrarlo y guarda los cambios en `.data/lugares-app.json`. Las fotos convertidas quedan en `.data/fotos`. Esos archivos no entran al repositorio.
 
-Cuando estén las claves de Neon, el mismo `npm run dev` crea las tablas si hacen falta. Si la base está vacía y existe `.data/lugares.json`, importa esos lugares como aprobados y activos, y no borra el archivo original ni las fotos locales.
+Cuando estén las claves de Neon, el mismo `npm run dev` crea las tablas si hacen falta. Si la base está vacía y existe `.data/lugares.json`, importa esas canchas como aprobadas y activas, y no borra el archivo original ni las fotos locales.
 
 ## Variables de entorno
 

@@ -3,7 +3,7 @@
     <section class="hero">
       <p class="eyebrow">Canchas y pichangas</p>
       <h1>Encuentra donde jugar voley</h1>
-      <p class="lead">Busca por distrito, día, hora, nivel o superficie. Abre un lugar para ver cómo llegar.</p>
+      <p class="lead">Busca por distrito, día, hora, nivel o superficie. Abre una cancha para ver cómo llegar.</p>
     </section>
 
     <section class="filters" aria-label="Filtros de búsqueda">
@@ -42,9 +42,9 @@
     </section>
 
     <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>
-    <p v-if="error" class="banner banner-error">No se pudo cargar la lista de lugares. Intenta de nuevo en un momento.</p>
-    <p v-else-if="!pending && lugares.length === 0" class="banner">Todavía no hay lugares registrados.</p>
-    <p v-else-if="!pending && filtrados.length === 0" class="banner">Ningún lugar coincide con esos filtros.</p>
+    <p v-if="error" class="banner banner-error">No se pudo cargar la lista de canchas. Intenta de nuevo en un momento.</p>
+    <p v-else-if="!pending && lugares.length === 0" class="banner">Todavía no hay canchas registradas.</p>
+    <p v-else-if="!pending && filtrados.length === 0" class="banner">Ninguna cancha coincide con esos filtros.</p>
 
     <ClientOnly>
       <MapaLugares
@@ -129,7 +129,7 @@ function buscarCerca() {
     (position) => {
       userLat.value = position.coords.latitude
       userLng.value = position.coords.longitude
-      ubicacionMensaje.value = 'Ordenamos los lugares según tu ubicación.'
+      ubicacionMensaje.value = 'Ordenamos las canchas según tu ubicación.'
     },
     () => {
       ubicacionMensaje.value = 'No pudimos leer tu ubicación. Revisa el permiso del navegador.'

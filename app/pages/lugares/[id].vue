@@ -1,6 +1,6 @@
 <template>
   <div class="page detail-page">
-    <p v-if="error" class="banner banner-error">No encontramos ese lugar o la API no respondió.</p>
+    <p v-if="error" class="banner banner-error">No encontramos esa cancha o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
       <div class="detail-photo-wrap">
         <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" />
@@ -55,7 +55,7 @@
         :aria-expanded="reporteAbierto"
         @click="reporteAbierto = !reporteAbierto"
       >
-        Reportar algo del lugar
+        Reportar algo de la cancha
         <span class="report-arrow" aria-hidden="true">▾</span>
       </button>
       <div v-if="reporteAbierto" class="report-box">
@@ -65,7 +65,7 @@
           <select v-model="motivo" required>
             <option value="datos-viejos">Los datos están viejos</option>
             <option value="datos-incorrectos">La dirección u horario no coinciden</option>
-            <option value="cerrado">El lugar está cerrado</option>
+            <option value="cerrado">La cancha está cerrada</option>
           </select>
         </label>
         <label class="form-field">
@@ -122,7 +122,7 @@ async function enviarReporte() {
       body: { motivo: motivo.value, detalle: detalle.value }
     })
     detalle.value = ''
-    reporteMensaje.value = 'Gracias. Guardamos el reporte de este lugar.'
+    reporteMensaje.value = 'Gracias. Guardamos el reporte de esta cancha.'
   } catch {
     reporteError.value = true
     reporteMensaje.value = 'No se pudo enviar el reporte.'

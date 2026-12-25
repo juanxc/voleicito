@@ -266,6 +266,16 @@ export async function readLugares(event?: H3Event): Promise<LugarGuardado[]> {
   return ((await leerJson(archivoLocal)) || []).map((item) => normalizar(item))
 }
 
+export function claveNombre(nombre: string) {
+  return nombre.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
+}
+
+export async function nombreYaUsado(nombre: string, exceptoId?: string, event?: H3Event) {
+  const clave = claveNombre(nombre)
+  const lugares = await readLugares(event)
+  return lugares.some((lugar) => lugar.id !== exceptoId && claveNombre(lugar.nombre) === clave)
+}
+
 export async function findLugar(id: string, event?: H3Event) {
   const lugares = await readLugares(event)
   return lugares.find((lugar) => lugar.id === id) || null

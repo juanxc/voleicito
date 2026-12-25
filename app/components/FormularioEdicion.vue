@@ -1,9 +1,9 @@
 <template>
   <form class="register-form edit-form" @submit.prevent="guardarEdicion">
-    <h2>Editar lugar</h2>
+    <h2>Editar cancha</h2>
     <label class="form-field">
       Como se llama?
-      <input v-model="form.nombre" type="text" required placeholder="Lugar" />
+      <input v-model="form.nombre" type="text" required placeholder="Cancha" />
     </label>
     <label class="form-field">
       Donde queda?
@@ -210,7 +210,7 @@ async function guardarEdicion() {
     fotosNuevas.value = []
     lugarActual.value = actualizado
     llenarFormulario(actualizado)
-    mensaje.value = 'Guardamos los cambios de este lugar.'
+    mensaje.value = 'Guardamos los cambios de esta cancha.'
     emit('guardado', actualizado)
   } catch (err: unknown) {
     errorGuardado.value = true

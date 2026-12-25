@@ -3,7 +3,7 @@
     <p v-if="estado !== 'listo'" class="map-status">
       {{ estado === 'error' ? 'No se pudo mostrar el mapa.' : 'Cargando mapa…' }}
     </p>
-    <div ref="mapEl" class="venue-map" role="img" aria-label="Mapa de lugares"></div>
+    <div ref="mapEl" class="venue-map" role="img" aria-label="Mapa de canchas"></div>
   </div>
 </template>
 

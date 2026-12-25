@@ -3,15 +3,18 @@ export default defineEventHandler(async (event) => {
 
   const id = getRouterParam(event, 'id')
   if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Falta el lugar' })
+    throw createError({ statusCode: 400, statusMessage: 'Falta la cancha' })
   }
 
   const actual = await findLugar(id, event)
   if (!actual) {
-    throw createError({ statusCode: 404, statusMessage: 'No encontramos ese lugar' })
+    throw createError({ statusCode: 404, statusMessage: 'No encontramos esa cancha' })
   }
 
   const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
+  if (await nombreYaUsado(datos.nombre, actual.id, event)) {
+    throw createError({ statusCode: 409, statusMessage: 'Ya hay una cancha con ese nombre.' })
+  }
   const coords = await ubicacionParaGuardar(datos)
   const lugar = {
     ...actual,

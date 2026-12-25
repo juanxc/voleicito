@@ -1,9 +1,9 @@
 <template>
   <div class="page register-page">
     <header class="page-header">
-      <h1>Registro de Lugar</h1>
+      <h1>Registro de cancha</h1>
       <p class="lead">
-        Registra los datos del lugar donde se juega voley, indicar los datos
+        Registra los datos de la cancha donde se juega voley, indicar los datos
         exactos para evitar confusiones :).
       </p>
     </header>
@@ -13,7 +13,7 @@
     <form v-else class="register-form" @submit.prevent="guardar">
       <label class="form-field">
         Como se llama?
-        <input v-model="form.nombre" type="text" required placeholder="Lugar" />
+        <input v-model="form.nombre" type="text" required placeholder="Cancha" />
       </label>
       <label class="form-field">
         Donde queda?
@@ -213,7 +213,7 @@ async function guardar() {
   } catch (err: unknown) {
     errorGuardado.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
-    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo guardar el lugar. Revisa los datos e intenta otra vez.'
+    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo guardar la cancha. Revisa los datos e intenta otra vez.'
   } finally {
     guardando.value = false
   }

@@ -67,10 +67,10 @@ export async function leerFormularioLugar(
   opciones: { fotoObligatoria: boolean }
 ): Promise<DatosLugarFormulario> {
   if (!parts) {
-    throw createError({ statusCode: 400, statusMessage: 'Faltan los datos del lugar' })
+    throw createError({ statusCode: 400, statusMessage: 'Faltan los datos de la cancha' })
   }
 
-  const nombre = asString(field(parts, 'nombre'))
+  const nombre = asString(field(parts, 'nombre')).replace(/\s+/g, ' ')
   const direccion = asString(field(parts, 'direccion'))
   const distrito = asString(field(parts, 'distrito'))
   const horaDesde = asString(field(parts, 'horaDesde'))

@@ -8,7 +8,7 @@ import { guardarLugar } from './lugares-store'
 
 export async function agregarFotoConvertida(event: H3Event, lugar: LugarGuardado, upload: FormPart) {
   if (lugar.fotos.length >= 3) {
-    throw createError({ statusCode: 400, statusMessage: 'Cada lugar admite hasta 3 fotos' })
+    throw createError({ statusCode: 400, statusMessage: 'Cada cancha admite hasta 3 fotos' })
   }
   const convertida = await convertirFoto(event, upload.data)
   const fotoId = randomUUID()
