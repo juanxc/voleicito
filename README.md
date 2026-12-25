@@ -1,30 +1,45 @@
 # voleicito
 
-> Encuentra donde jugar voley
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada lugar con el enlace para llegar.
 
-## Requisitos
+La app está hecha con Nuxt 4 y Vue 3. El mapa usa OpenStreetMap y no necesita una clave.
 
-- Node.js 22.22.3+, 24.15.0+ o 26+
+## Cómo correrla con Node 24
 
-## Build Setup
+Usa Node 24. En esta máquina:
 
 ```bash
-# install dependencies
+source ~/.nvm/nvm.sh
+nvm use 24
 npm install
-
-# serve with hot reload at localhost:3000
 npm run dev
-
-# build for production and launch server
-npm run build
-npm run preview
-
-# generate static project
-npm run generate
 ```
 
-La lista, el alta y los reportes viven en la misma app Nuxt. `GET /api` devuelve los lugares. El registro guarda en `.data/lugares.json`. El mapa usa OpenStreetMap y no necesita una clave.
+La app queda en [http://localhost:3000](http://localhost:3000).
 
-Para editar un lugar, copia `.env.example` a `.env` y pon tu propia `NUXT_ADMIN_PASSWORD`. Reinicia `npm run dev`. En la ficha del lugar, por ejemplo `/lugares/los-pinos`, pulsa Editar lugar e ingresa esa contraseña. El registro sigue abierto para cualquiera. Si la variable está vacía, la edición permanece cerrada.
+También puedes generar la versión de producción:
 
-Documentación de Nuxt: [https://nuxt.com](https://nuxt.com).
+```bash
+npm run build
+npm run preview
+```
+
+## Variables de entorno
+
+Copia `.env.example` a `.env`. El archivo de ejemplo deja la contraseña vacía:
+
+```bash
+NUXT_ADMIN_PASSWORD=
+```
+
+En `.env` pon tu propia `NUXT_ADMIN_PASSWORD`. No subas `.env` al repositorio y no escribas la contraseña real en `.env.example`. Reinicia `npm run dev` después de guardar `.env`.
+
+Si `NUXT_ADMIN_PASSWORD` está vacía, la edición de lugares permanece cerrada.
+
+## Dónde se guardan los lugares
+
+Los lugares se guardan en `.data/lugares.json`. El registro de un lugar nuevo está abierto para cualquiera. Los reportes también se guardan en ese archivo.
+
+## Editar un lugar
+
+Para editar un lugar hace falta la contraseña de administración. Abre la ficha, por ejemplo `/lugares/los-pinos`, pulsa **Editar lugar** e ingresa la `NUXT_ADMIN_PASSWORD` de tu `.env`. El servidor comprueba esa contraseña. Si no está configurada, nadie puede editar.
