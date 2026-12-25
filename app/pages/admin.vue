@@ -32,15 +32,15 @@
             <h2>{{ lugar.nombre }}</h2>
             <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
           </div>
-          <div class="detail-actions">
+          <div class="admin-actions">
             <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
-              <span aria-hidden="true">👁</span> Ver ficha
+              <Eye :size="16" aria-hidden="true" /> Ver ficha
             </NuxtLink>
             <button type="button" class="btn btn-panel" @click="cambiar(lugar.id, 'aprobar')">
-              <span aria-hidden="true">✓</span> Aprobar
+              <Check :size="16" aria-hidden="true" /> Aprobar
             </button>
             <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
-              <span aria-hidden="true">✎</span> Editar
+              <Pencil :size="16" aria-hidden="true" /> Editar
             </button>
           </div>
         </div>
@@ -61,9 +61,9 @@
             <h2>{{ lugar.nombre }}</h2>
             <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
           </div>
-          <div class="detail-actions">
+          <div class="admin-actions">
             <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
-              <span aria-hidden="true">👁</span> Ver ficha
+              <Eye :size="16" aria-hidden="true" /> Ver ficha
             </NuxtLink>
             <button
               v-if="lugar.activa"
@@ -71,7 +71,7 @@
               class="btn btn-panel btn-secondary"
               @click="cambiar(lugar.id, 'inactivar')"
             >
-              <span aria-hidden="true">⏸</span> Inactivar
+              <CirclePause :size="16" aria-hidden="true" /> Inactivar
             </button>
             <button
               v-else
@@ -79,10 +79,10 @@
               class="btn btn-panel"
               @click="cambiar(lugar.id, 'activar')"
             >
-              <span aria-hidden="true">▶</span> Reactivar
+              <CirclePlay :size="16" aria-hidden="true" /> Reactivar
             </button>
             <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
-              <span aria-hidden="true">✎</span> Editar
+              <Pencil :size="16" aria-hidden="true" /> Editar
             </button>
           </div>
         </div>
@@ -136,7 +136,7 @@
             </span>
             <span class="reporte-resumen">{{ reporte.tipo }}</span>
           </span>
-          <span aria-hidden="true">{{ reporteAbierto === reporte.id ? '▴' : '▾' }}</span>
+          <ChevronDown :size="18" class="reporte-flecha" :class="{ 'reporte-flecha-abierta': reporteAbierto === reporte.id }" aria-hidden="true" />
         </button>
         <div v-if="reporteAbierto === reporte.id" class="reporte-detalle">
           <p><strong>Tipo de reporte:</strong> {{ reporte.tipo }}</p>
@@ -144,7 +144,7 @@
           <NuxtLink :to="`/lugares/${reporte.lugarId}`">Ver cancha</NuxtLink>
           <div class="detail-actions">
             <button type="button" class="btn btn-panel" @click="marcarReporte(reporte.id, { atendido: true })">
-              <span aria-hidden="true">✓</span> Atendido
+              <CheckCheck :size="16" aria-hidden="true" /> Atendido
             </button>
           </div>
         </div>
@@ -154,6 +154,7 @@
 </template>
 
 <script setup lang="ts">
+import { Check, CheckCheck, ChevronDown, CirclePause, CirclePlay, Eye, Pencil } from 'lucide-vue-next'
 import type { Lugar } from '../../shared/lugar'
 
 const { data: estado, refresh: refrescarEstado } = await useFetch<{ edicionAbierta: boolean; sesionAbierta: boolean }>('/api/admin/estado')

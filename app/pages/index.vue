@@ -58,6 +58,7 @@
           :aria-pressed="ordenCercania"
           @click="buscarCerca"
         >
+          <LocateFixed :size="16" aria-hidden="true" />
           Cerca de mí
         </button>
       </span>
@@ -71,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import { LocateFixed } from 'lucide-vue-next'
 import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora, type Lugar as LugarTipo } from '../../shared/lugar'
 
 const opcionesDia = [{ value: '', label: 'Todos' }, ...DIAS.map((dia) => ({ value: dia, label: dia }))]

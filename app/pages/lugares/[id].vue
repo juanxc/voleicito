@@ -41,12 +41,25 @@
             </dd>
           </div>
         </dl>
-        <div class="detail-actions">
-          <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">Cómo llegar</a>
-          <a v-if="tiktokUrl" class="btn btn-secondary" :href="tiktokUrl" target="_blank" rel="noreferrer">Ver cuenta en TikTok</a>
+        <div v-if="tiktokUrl" class="detail-actions">
+          <a class="btn btn-secondary" :href="tiktokUrl" target="_blank" rel="noreferrer">Ver cuenta en TikTok</a>
         </div>
       </div>
     </article>
+
+    <section v-if="lugar" class="ubicacion-panel">
+      <div class="ubicacion-cabecera">
+        <h2><MapPin :size="20" aria-hidden="true" /> Ubicación</h2>
+        <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">
+          <Navigation :size="16" aria-hidden="true" />
+          Cómo llegar
+        </a>
+      </div>
+      <p class="ubicacion-direccion">{{ lugar.direccion }} · {{ lugar.distrito }}</p>
+      <ClientOnly v-if="lugar.lat != null && lugar.lng != null">
+        <MapaLugares :lugares="[lugar]" etiqueta="Mapa de la cancha" :zoom="16" />
+      </ClientOnly>
+    </section>
 
     <section v-if="lugar && lugarPublico(lugar)" class="report-panel">
       <button
@@ -84,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { MapPin, Navigation } from 'lucide-vue-next'
 import { enlaceComoLlegar, enlaceTikTok, fotoFicha, fotosDe, horarioTexto, lugarPublico, type Lugar } from '../../../shared/lugar'
 
 const route = useRoute()

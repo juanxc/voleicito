@@ -86,7 +86,7 @@
               class="btn btn-panel"
               @click="ponerPrimera(foto.id)"
             >
-              <span aria-hidden="true">★</span> Poner primera
+              <Star :size="16" aria-hidden="true" /> Poner primera
             </button>
             <button
               type="button"
@@ -95,7 +95,7 @@
               :aria-label="`Subir foto ${indice + 1}`"
               @click="moverFoto(indice, -1)"
             >
-              ↑
+              <ArrowUp :size="16" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -104,7 +104,7 @@
               :aria-label="`Bajar foto ${indice + 1}`"
               @click="moverFoto(indice, 1)"
             >
-              ↓
+              <ArrowDown :size="16" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -112,7 +112,7 @@
               :disabled="fotosOrdenadas.length <= 1"
               @click="quitarFoto(foto.id)"
             >
-              <span aria-hidden="true">✕</span> Quitar
+              <X :size="16" aria-hidden="true" /> Quitar
             </button>
           </span>
         </li>
@@ -135,6 +135,7 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowDown, ArrowUp, Star, X } from 'lucide-vue-next'
 import { DIAS, NIVELES, OPCIONES_SUPERFICIE, fotosDe, opcionesHora, type Lugar } from '../../shared/lugar'
 
 const props = defineProps<{ lugar: Lugar }>()

@@ -73,6 +73,9 @@ a {
 }
 
 .orden-opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: #fff;
@@ -226,14 +229,35 @@ h1 {
   background: var(--chip);
 }
 
+.btn {
+  gap: 0.4rem;
+}
+
+.btn svg {
+  flex-shrink: 0;
+}
+
 .btn-panel {
-  gap: 0.28rem;
-  padding: 0.28rem 0.5rem;
-  border-radius: 7px;
-  font-size: 0.76rem;
+  gap: 0.4rem;
+  min-height: 2.1rem;
+  padding: 0.42rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
   font-weight: 700;
   line-height: 1.2;
   align-self: center;
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(7.4rem, auto));
+  align-items: center;
+  align-content: center;
+  gap: 0.45rem;
+}
+
+.admin-actions .btn-panel {
+  width: 100%;
 }
 
 .btn-block {
@@ -701,6 +725,50 @@ textarea {
 }
 
 .register-form,
+.ubicacion-panel {
+  margin-bottom: 1rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.ubicacion-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.ubicacion-cabecera h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--header);
+}
+
+.ubicacion-direccion {
+  margin: 0.35rem 0 0.8rem;
+  color: var(--muted);
+}
+
+.ubicacion-panel .map-wrap {
+  margin: 0;
+}
+
+.reporte-flecha {
+  flex-shrink: 0;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+
+.reporte-flecha-abierta {
+  transform: rotate(180deg);
+}
+
 .detail-card,
 .report-panel,
 .edit-panel {
@@ -856,6 +924,15 @@ fieldset.form-field legend {
 
   .admin-card {
     flex-direction: column;
+  }
+
+  .admin-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-actions .btn-panel {
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
   }
 
 }
