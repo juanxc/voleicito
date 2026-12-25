@@ -3,6 +3,9 @@ const building = process.argv.includes('build')
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-24',
   css: ['~/assets/css/main.css', 'leaflet/dist/leaflet.css'],
+  routeRules: {
+    '/lugares/cancha-municipal': { redirect: { to: '/lugares/el-inti', statusCode: 301 } }
+  },
   runtimeConfig: {
     adminPassword: '',
     databaseUrl: '',
