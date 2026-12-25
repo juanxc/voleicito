@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Cancha indoor">
+  <rect width="800" height="500" fill="#2c3d4a"/>
+  <rect x="80" y="70" width="640" height="360" fill="#d7b07a"/>
+  <rect x="80" y="70" width="640" height="360" fill="none" stroke="#f3efe6" stroke-width="8"/>
+  <line x1="400" y1="70" x2="400" y2="430" stroke="#f3efe6" stroke-width="6"/>
+  <circle cx="400" cy="250" r="42" fill="none" stroke="#f3efe6" stroke-width="6"/>
+  <rect x="80" y="175" width="80" height="150" fill="none" stroke="#f3efe6" stroke-width="6"/>
+  <rect x="640" y="175" width="80" height="150" fill="none" stroke="#f3efe6" stroke-width="6"/>
+</svg>

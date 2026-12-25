@@ -1,22 +1,45 @@
 # voleicito
 
-> Encuentra donde jugar voley
+voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada lugar con el enlace para llegar.
 
-## Build Setup
+La app está hecha con Nuxt 4 y Vue 3. El mapa usa OpenStreetMap y no necesita una clave.
 
-``` bash
-# install dependencies
-$ npm install
+## Cómo correrla con Node 24
 
-# serve with hot reload at localhost:3000
-$ npm run dev
+Usa Node 24. En esta máquina:
 
-# build for production and launch server
-$ npm run build
-$ npm start
-
-# generate static project
-$ npm run generate
+```bash
+source ~/.nvm/nvm.sh
+nvm use 24
+npm install
+npm run dev
 ```
 
-For detailed explanation on how things work, checkout [Nuxt.js docs](https://nuxtjs.org).
+La app queda en [http://localhost:3000](http://localhost:3000).
+
+También puedes generar la versión de producción:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Variables de entorno
+
+Copia `.env.example` a `.env`. El archivo de ejemplo deja la contraseña vacía:
+
+```bash
+NUXT_ADMIN_PASSWORD=
+```
+
+En `.env` pon tu propia `NUXT_ADMIN_PASSWORD`. No subas `.env` al repositorio y no escribas la contraseña real en `.env.example`. Reinicia `npm run dev` después de guardar `.env`.
+
+Si `NUXT_ADMIN_PASSWORD` está vacía, la edición de lugares permanece cerrada.
+
+## Dónde se guardan los lugares
+
+Los lugares se guardan en `.data/lugares.json`. El registro de un lugar nuevo está abierto para cualquiera. Los reportes también se guardan en ese archivo.
+
+## Editar un lugar
+
+Para editar un lugar hace falta la contraseña de administración. Abre la ficha, por ejemplo `/lugares/los-pinos`, pulsa **Editar lugar** e ingresa la `NUXT_ADMIN_PASSWORD` de tu `.env`. El servidor comprueba esa contraseña. Si no está configurada, nadie puede editar.

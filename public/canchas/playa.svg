@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Cancha de playa">
+  <rect width="800" height="500" fill="#7ec8d4"/>
+  <rect y="210" width="800" height="290" fill="#e6c98a"/>
+  <circle cx="640" cy="90" r="42" fill="#f6e27a"/>
+  <rect x="150" y="250" width="500" height="180" fill="none" stroke="#fff8ea" stroke-width="8"/>
+  <line x1="400" y1="250" x2="400" y2="430" stroke="#fff8ea" stroke-width="6"/>
+</svg>
