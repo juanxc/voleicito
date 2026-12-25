@@ -38,7 +38,7 @@
           <option value="indoor">Indoor</option>
         </select>
       </label>
-      <button type="button" class="btn btn-secondary" @click="buscarCerca">Cerca de mí</button>
+      <button type="button" class="btn btn-secondary btn-compact" @click="buscarCerca">Cerca de mí</button>
     </section>
 
     <p v-if="ubicacionMensaje" class="status-line">{{ ubicacionMensaje }}</p>

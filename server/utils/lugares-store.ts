@@ -17,6 +17,7 @@ const seed: Lugar[] = [
     superficie: 'losa',
     foto: '/canchas/lospinos.jpg',
     organiza: 'Vecinos de Los Pinos',
+    tiktok: '',
     lat: -12.077,
     lng: -77.091,
     reportes: []
@@ -33,6 +34,7 @@ const seed: Lugar[] = [
     superficie: 'indoor',
     foto: '/canchas/indoor.svg',
     organiza: '',
+    tiktok: '',
     lat: -12.086,
     lng: -77.036,
     reportes: []
@@ -53,7 +55,10 @@ async function ensureStore() {
 export async function readLugares(): Promise<Lugar[]> {
   await ensureStore()
   const raw = await readFile(dataFile, 'utf8')
-  return JSON.parse(raw) as Lugar[]
+  return (JSON.parse(raw) as Lugar[]).map((lugar) => ({
+    ...lugar,
+    tiktok: lugar.tiktok || ''
+  }))
 }
 
 export async function writeLugares(lugares: Lugar[]) {

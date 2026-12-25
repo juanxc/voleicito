@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
-import { DIAS, NIVELES, SUPERFICIES, type Dia, type Lugar, type Nivel, type Superficie } from '../../shared/lugar'
+import { DIAS, NIVELES, SUPERFICIES, normalizarTikTok, type Dia, type Lugar, type Nivel, type Superficie } from '../../shared/lugar'
 
 function field(parts: Array<{ name?: string; data: Buffer; filename?: string; type?: string }>, name: string) {
   return parts.find((part) => part.name === name && !part.filename)
@@ -29,6 +29,11 @@ export default defineEventHandler(async (event) => {
   const nivel = asString(field(parts, 'nivel')) as Nivel
   const superficie = asString(field(parts, 'superficie')) as Superficie
   const organiza = asString(field(parts, 'organiza'))
+  const tiktokRaw = asString(field(parts, 'tiktok'))
+  const tiktok = normalizarTikTok(tiktokRaw)
+  if (tiktokRaw && !tiktok) {
+    throw createError({ statusCode: 400, statusMessage: 'La cuenta de TikTok no es válida' })
+  }
   const dias = asString(field(parts, 'dias'))
     .split(',')
     .map((dia) => dia.trim())
@@ -73,6 +78,7 @@ export default defineEventHandler(async (event) => {
     superficie,
     foto,
     organiza,
+    tiktok,
     lat: coords.lat,
     lng: coords.lng,
     reportes: []

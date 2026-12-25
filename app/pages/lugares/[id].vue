@@ -27,12 +27,25 @@
             <dt>Organiza</dt>
             <dd>{{ lugar.organiza }}</dd>
           </div>
+          <div v-if="tiktokUrl">
+            <dt>TikTok</dt>
+            <dd>
+              <a :href="tiktokUrl" target="_blank" rel="noreferrer">@{{ lugar.tiktok }}</a>
+            </dd>
+          </div>
         </dl>
-        <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">Cómo llegar</a>
+        <div class="detail-actions">
+          <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">Cómo llegar</a>
+          <a v-if="tiktokUrl" class="btn btn-secondary" :href="tiktokUrl" target="_blank" rel="noreferrer">Ver cuenta en TikTok</a>
+        </div>
       </div>
     </article>
 
-    <section v-if="lugar" class="report-box">
+    <p v-if="lugar && !reporteAbierto">
+      <button type="button" class="report-toggle" @click="reporteAbierto = true">Reportar datos viejos o incorrectos</button>
+    </p>
+
+    <section v-if="lugar && reporteAbierto" class="report-box">
       <h2>Reportar datos viejos o incorrectos</h2>
       <form @submit.prevent="enviarReporte">
         <label class="form-field">
@@ -55,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { enlaceComoLlegar, horarioTexto, type Lugar } from '../../../shared/lugar'
+import { enlaceComoLlegar, enlaceTikTok, horarioTexto, type Lugar } from '../../../shared/lugar'
 
 const route = useRoute()
 const { data: lugar, error } = await useFetch<Lugar>(() => `/api/lugares/${route.params.id}`)
@@ -67,6 +80,9 @@ const superficieLabel = computed(() => {
   return 'Indoor'
 })
 
+const tiktokUrl = computed(() => enlaceTikTok(lugar.value?.tiktok || ''))
+
+const reporteAbierto = ref(false)
 const motivo = ref('datos-viejos')
 const detalle = ref('')
 const reporteMensaje = ref('')

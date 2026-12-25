@@ -34,6 +34,7 @@ export type Lugar = {
   superficie: Superficie
   foto: string
   organiza: string
+  tiktok: string
   lat: number | null
   lng: number | null
   reportes: ReporteLugar[]
@@ -41,6 +42,20 @@ export type Lugar = {
 
 export function horarioTexto(lugar: Pick<Lugar, 'dias' | 'horaDesde' | 'horaHasta'>) {
   return `${lugar.dias.join(', ')} · ${lugar.horaDesde} - ${lugar.horaHasta}`
+}
+
+export function normalizarTikTok(value: string) {
+  const raw = value.trim()
+  if (!raw) return ''
+  const fromUrl = raw.match(/tiktok\.com\/@([^/?#]+)/i)
+  const user = (fromUrl?.[1] || raw.replace(/^@/, '')).trim()
+  if (!/^[A-Za-z0-9._]{2,24}$/.test(user)) return ''
+  return user
+}
+
+export function enlaceTikTok(usuario: string) {
+  const user = normalizarTikTok(usuario)
+  return user ? `https://www.tiktok.com/@${user}` : ''
 }
 
 export function enlaceComoLlegar(lugar: Pick<Lugar, 'direccion' | 'distrito' | 'lat' | 'lng'>) {

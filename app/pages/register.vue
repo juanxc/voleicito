@@ -62,6 +62,11 @@
         <input v-model="form.organiza" type="text" placeholder="Nombre o grupo" />
       </label>
       <label class="form-field">
+        Cuenta de TikTok (opcional)
+        <input v-model="form.tiktok" type="text" placeholder="@usuario o enlace" />
+        <span class="file-hint">Si hay cuenta, la ficha muestra el enlace. No detectamos si está en vivo.</span>
+      </label>
+      <label class="form-field">
         Foto (opcional)
         <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" @change="onFoto" />
         <span class="file-hint">{{ foto ? foto.name : 'JPG, PNG o WebP, hasta 5 MB. Si no subes una, usamos una imagen de la superficie.' }}</span>
@@ -87,7 +92,8 @@ const form = reactive({
   horaHasta: '21:00',
   nivel: 'Barrio',
   superficie: 'losa',
-  organiza: ''
+  organiza: '',
+  tiktok: ''
 })
 const foto = ref<File | null>(null)
 const guardando = ref(false)
@@ -118,6 +124,7 @@ async function guardar() {
   body.set('nivel', form.nivel)
   body.set('superficie', form.superficie)
   body.set('organiza', form.organiza)
+  body.set('tiktok', form.tiktok)
   if (foto.value) {
     body.set('foto', foto.value)
   }
