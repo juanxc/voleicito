@@ -53,7 +53,7 @@ Una cancha nueva queda pendiente. Quien la registra ve que quedó en revisión. 
 
 ## Editar, aprobar e inactivar
 
-Hace falta `NUXT_ADMIN_PASSWORD`. Abre **Revisión**, o la ficha de un lugar, e ingresa esa contraseña. Desde Revisión puedes aprobar una cancha pendiente, inactivarla o volver a activarla. En la ficha puedes editar los datos y las fotos, siempre entre 1 y 3.
+Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. La ficha pública no pide la contraseña y no muestra la revisión.
 
 En el sitio publicado, con HTTPS, la cookie de edición va marcada como segura.
 

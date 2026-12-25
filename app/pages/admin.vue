@@ -1,11 +1,15 @@
 <template>
   <div class="page">
     <header class="page-header">
-      <h1>Revisión de canchas</h1>
-      <p class="lead">Aprueba una cancha nueva o inactiva una que ya no deba verse.</p>
+      <h1>{{ sesionAbierta ? 'Panel' : 'Ingresar' }}</h1>
+      <p class="lead">
+        {{ sesionAbierta
+          ? 'Aprueba una cancha nueva, inactívala, vuelve a activarla o edita sus datos.'
+          : 'Ingresa la contraseña de administración para revisar las canchas.' }}
+      </p>
     </header>
 
-    <p v-if="!edicionAbierta" class="banner">La revisión está cerrada porque falta la contraseña de administración.</p>
+    <p v-if="!edicionAbierta" class="banner">El acceso está cerrado porque falta la contraseña de administración.</p>
 
     <form v-else-if="!sesionAbierta" class="register-form" @submit.prevent="entrar">
       <label class="form-field">
@@ -16,21 +20,68 @@
       <button type="submit" class="btn">Entrar</button>
     </form>
 
-    <section v-else>
+    <section v-else class="admin-panel">
       <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorAccion }">{{ mensaje }}</p>
-      <p v-if="!lugares.length" class="banner">No hay canchas guardadas.</p>
-      <article v-for="lugar in lugares" :key="lugar.id" class="admin-card">
-        <div>
-          <p class="eyebrow">{{ etiquetaEstado(lugar) }}</p>
-          <h2>{{ lugar.nombre }}</h2>
-          <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
+
+      <h2>Canchas pendientes</h2>
+      <p v-if="!pendientes.length" class="banner">No hay canchas pendientes.</p>
+      <article v-for="lugar in pendientes" :key="lugar.id" class="admin-card-wrap">
+        <div class="admin-card">
+          <div>
+            <p class="eyebrow">En revisión</p>
+            <h2>{{ lugar.nombre }}</h2>
+            <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
+          </div>
+          <div class="detail-actions">
+            <NuxtLink class="btn btn-secondary" :to="`/lugares/${lugar.id}`">Ver ficha</NuxtLink>
+            <button type="button" class="btn" @click="cambiar(lugar.id, 'aprobar')">Aprobar</button>
+            <button type="button" class="btn btn-secondary" @click="abrirEdicion(lugar.id)">Editar</button>
+          </div>
         </div>
-        <div class="detail-actions">
-          <NuxtLink class="btn btn-secondary" :to="`/lugares/${lugar.id}`">Ver ficha</NuxtLink>
-          <button v-if="lugar.revision === 'pendiente'" type="button" class="btn" @click="cambiar(lugar.id, 'aprobar')">Aprobar</button>
-          <button v-if="lugar.revision === 'aprobada' && lugar.activa" type="button" class="btn btn-secondary" @click="cambiar(lugar.id, 'inactivar')">Inactivar</button>
-          <button v-if="lugar.revision === 'aprobada' && !lugar.activa" type="button" class="btn" @click="cambiar(lugar.id, 'activar')">Activar</button>
+        <FormularioEdicion
+          v-if="editandoId === lugar.id"
+          :lugar="lugar"
+          @guardado="reemplazar"
+          @cerrar="editandoId = ''"
+        />
+      </article>
+
+      <h2>Canchas publicadas e inactivas</h2>
+      <p v-if="!revisadas.length" class="banner">No hay canchas publicadas.</p>
+      <article v-for="lugar in revisadas" :key="lugar.id" class="admin-card-wrap">
+        <div class="admin-card">
+          <div>
+            <p class="eyebrow">{{ lugar.activa ? 'Publicada' : 'Inactiva' }}</p>
+            <h2>{{ lugar.nombre }}</h2>
+            <p>{{ lugar.distrito }} · {{ lugar.direccion }}</p>
+          </div>
+          <div class="detail-actions">
+            <NuxtLink class="btn btn-secondary" :to="`/lugares/${lugar.id}`">Ver ficha</NuxtLink>
+            <button
+              v-if="lugar.activa"
+              type="button"
+              class="btn btn-secondary"
+              @click="cambiar(lugar.id, 'inactivar')"
+            >
+              Inactivar
+            </button>
+            <button
+              v-else
+              type="button"
+              class="btn"
+              @click="cambiar(lugar.id, 'activar')"
+            >
+              Reactivar
+            </button>
+            <button type="button" class="btn btn-secondary" @click="abrirEdicion(lugar.id)">Editar</button>
+          </div>
         </div>
+        <FormularioEdicion
+          v-if="editandoId === lugar.id"
+          :lugar="lugar"
+          @guardado="reemplazar"
+          @cerrar="editandoId = ''"
+        />
       </article>
     </section>
   </div>
@@ -46,16 +97,22 @@ const lugares = ref<Lugar[]>([])
 const clave = ref('')
 const mensaje = ref('')
 const errorAccion = ref(false)
+const editandoId = ref('')
 
-function etiquetaEstado(lugar: Lugar) {
-  if (lugar.revision === 'pendiente') return 'En revisión'
-  if (!lugar.activa) return 'Inactiva'
-  return 'Publicada'
-}
+const pendientes = computed(() => lugares.value.filter((lugar) => lugar.revision === 'pendiente'))
+const revisadas = computed(() => lugares.value.filter((lugar) => lugar.revision === 'aprobada'))
 
 async function cargar() {
   if (!sesionAbierta.value) return
   lugares.value = await $fetch<Lugar[]>('/api/admin/lugares')
+}
+
+function reemplazar(actualizado: Lugar) {
+  lugares.value = lugares.value.map((lugar) => lugar.id === actualizado.id ? actualizado : lugar)
+}
+
+function abrirEdicion(id: string) {
+  editandoId.value = editandoId.value === id ? '' : id
 }
 
 async function entrar() {

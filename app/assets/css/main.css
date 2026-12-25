@@ -153,6 +153,16 @@ h1 {
   cursor: wait;
 }
 
+.btn-header {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #ead7e4;
+}
+
+.btn-header:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 .btn-secondary {
   background: #fff;
   color: var(--header);
@@ -329,12 +339,28 @@ textarea {
   border-radius: 8px;
 }
 
+.admin-panel h2 {
+  margin-top: 1.4rem;
+  font-size: 1.2rem;
+}
+
+.admin-card-wrap {
+  margin-bottom: 0.8rem;
+}
+
 .admin-card {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 0.8rem;
   padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.admin-card-wrap .edit-form {
+  margin-top: 0.6rem;
+  padding: 1.2rem;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -522,6 +548,11 @@ fieldset.form-field legend {
   .site-header {
     flex-direction: row;
     align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .admin-card {
+    flex-direction: column;
   }
 
   .detail-photo {

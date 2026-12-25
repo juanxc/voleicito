@@ -1,0 +1,207 @@
+<template>
+  <form class="register-form edit-form" @submit.prevent="guardarEdicion">
+    <h2>Editar lugar</h2>
+    <label class="form-field">
+      Como se llama?
+      <input v-model="form.nombre" type="text" required placeholder="Lugar" />
+    </label>
+    <label class="form-field">
+      Donde queda?
+      <input v-model="form.direccion" type="text" required placeholder="Dirección" />
+    </label>
+    <label class="form-field">
+      Distrito
+      <input v-model="form.distrito" type="text" required placeholder="Distrito" />
+    </label>
+    <label class="form-field">
+      Enlace de Google Maps
+      <input v-model="form.mapsUrl" type="url" required placeholder="https://maps.google.com/..." />
+    </label>
+
+    <fieldset class="form-field">
+      <legend>Qué días se juega?</legend>
+      <div class="day-grid">
+        <label v-for="dia in DIAS" :key="dia" class="check-pill">
+          <input v-model="form.dias" type="checkbox" :value="dia" />
+          {{ dia }}
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="time-row">
+      <label>
+        Desde
+        <input v-model="form.horaDesde" type="time" required />
+      </label>
+      <label>
+        Hasta
+        <input v-model="form.horaHasta" type="time" required />
+      </label>
+    </div>
+
+    <label class="form-field">
+      Nivel
+      <select v-model="form.nivel" required>
+        <option v-for="nivel in NIVELES" :key="nivel" :value="nivel">{{ nivel }}</option>
+      </select>
+    </label>
+    <label class="form-field">
+      Superficie
+      <select v-model="form.superficie" required>
+        <option value="losa">Losa</option>
+        <option value="playa">Playa</option>
+        <option value="indoor">Indoor</option>
+      </select>
+    </label>
+    <label class="form-field">
+      Quién organiza? (opcional)
+      <input v-model="form.organiza" type="text" placeholder="Nombre o grupo" />
+    </label>
+    <label class="form-field">
+      Cuenta de TikTok (opcional)
+      <input v-model="form.tiktok" type="text" placeholder="@usuario o enlace" />
+    </label>
+    <div class="form-field">
+      Fotos actuales
+      <ul class="photo-edit-list">
+        <li v-for="foto in fotos" :key="foto.id">
+          <img :src="foto.tarjeta" :alt="lugar.nombre" />
+          <button
+            type="button"
+            class="btn btn-secondary"
+            :disabled="fotos.length <= 1"
+            @click="quitarFoto(foto.id)"
+          >
+            Quitar
+          </button>
+        </li>
+      </ul>
+    </div>
+    <label class="form-field">
+      Agregar fotos
+      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onFotos" />
+      <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
+    </label>
+
+    <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
+    <div class="detail-actions">
+      <button type="submit" class="btn" :disabled="guardando">
+        {{ guardando ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+      <button type="button" class="btn btn-secondary" @click="emit('cerrar')">Cerrar</button>
+    </div>
+  </form>
+</template>
+
+<script setup lang="ts">
+import { DIAS, NIVELES, fotosDe, type Lugar } from '../../shared/lugar'
+
+const props = defineProps<{ lugar: Lugar }>()
+const emit = defineEmits<{
+  guardado: [lugar: Lugar]
+  cerrar: []
+}>()
+
+const form = reactive({
+  nombre: '',
+  direccion: '',
+  distrito: '',
+  dias: [] as string[],
+  horaDesde: '18:00',
+  horaHasta: '21:00',
+  nivel: 'Barrio',
+  superficie: 'losa',
+  organiza: '',
+  tiktok: '',
+  mapsUrl: ''
+})
+const fotosNuevas = ref<File[]>([])
+const guardando = ref(false)
+const mensaje = ref('')
+const errorGuardado = ref(false)
+const lugarActual = ref(props.lugar)
+
+const fotos = computed(() => fotosDe(lugarActual.value))
+
+function llenarFormulario(actual: Lugar) {
+  form.nombre = actual.nombre
+  form.direccion = actual.direccion
+  form.distrito = actual.distrito
+  form.dias = [...actual.dias]
+  form.horaDesde = actual.horaDesde
+  form.horaHasta = actual.horaHasta
+  form.nivel = actual.nivel
+  form.superficie = actual.superficie
+  form.organiza = actual.organiza
+  form.tiktok = actual.tiktok
+  form.mapsUrl = actual.mapsUrl
+}
+
+watch(() => props.lugar, (actual) => {
+  lugarActual.value = actual
+  llenarFormulario(actual)
+}, { immediate: true })
+
+function onFotos(event: Event) {
+  const input = event.target as HTMLInputElement
+  const disponibles = Math.max(0, 3 - fotos.value.length)
+  fotosNuevas.value = Array.from(input.files || []).slice(0, disponibles)
+}
+
+async function quitarFoto(fotoId: string) {
+  mensaje.value = ''
+  errorGuardado.value = false
+  try {
+    lugarActual.value = await $fetch<Lugar>(`/api/lugares/${props.lugar.id}/fotos/${fotoId}`, { method: 'DELETE' })
+    emit('guardado', lugarActual.value)
+  } catch (err: unknown) {
+    errorGuardado.value = true
+    const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo quitar la foto.'
+  }
+}
+
+async function guardarEdicion() {
+  mensaje.value = ''
+  errorGuardado.value = false
+  if (form.dias.length === 0) {
+    errorGuardado.value = true
+    mensaje.value = 'Elige al menos un día de juego.'
+    return
+  }
+
+  const body = new FormData()
+  body.set('nombre', form.nombre)
+  body.set('direccion', form.direccion)
+  body.set('distrito', form.distrito)
+  body.set('dias', form.dias.join(','))
+  body.set('horaDesde', form.horaDesde)
+  body.set('horaHasta', form.horaHasta)
+  body.set('nivel', form.nivel)
+  body.set('superficie', form.superficie)
+  body.set('organiza', form.organiza)
+  body.set('tiktok', form.tiktok)
+  body.set('mapsUrl', form.mapsUrl)
+
+  guardando.value = true
+  try {
+    let actualizado = await $fetch<Lugar>(`/api/lugares/${props.lugar.id}`, { method: 'PUT', body })
+    for (const foto of fotosNuevas.value) {
+      const extra = new FormData()
+      extra.set('foto', foto)
+      actualizado = await $fetch<Lugar>(`/api/lugares/${props.lugar.id}/fotos`, { method: 'POST', body: extra })
+    }
+    fotosNuevas.value = []
+    lugarActual.value = actualizado
+    llenarFormulario(actualizado)
+    mensaje.value = 'Guardamos los cambios de este lugar.'
+    emit('guardado', actualizado)
+  } catch (err: unknown) {
+    errorGuardado.value = true
+    const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudieron guardar los cambios.'
+  } finally {
+    guardando.value = false
+  }
+}
+</script>
