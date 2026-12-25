@@ -1,26 +1,23 @@
 <template>
-  <section id="cuadroprincipal" class="venue-list">
-    <article
-      v-for="lugar in lugares"
-      :key="lugar.id"
-      class="venue-card"
-    >
-      <img
-        :src="lugar.foto"
-        :alt="lugar.nombre"
-      />
-      <ul class="venue-details">
-        <li class="venue-name">{{ lugar.nombre }}</li>
-        <li>{{ lugar.horario }}</li>
-        <li>{{ lugar.direccion }}</li>
-        <li>{{ lugar.nivel }}</li>
-      </ul>
-    </article>
-  </section>
+  <NuxtLink :to="`/lugares/${lugar.id}`" class="venue-card">
+    <img :src="lugar.foto" :alt="lugar.nombre" />
+    <div class="venue-body">
+      <p class="venue-kicker">{{ lugar.distrito }} · {{ superficieLabel }}</p>
+      <h3>{{ lugar.nombre }}</h3>
+      <p>{{ horarioTexto(lugar) }}</p>
+      <p>{{ lugar.direccion }}</p>
+      <p class="venue-level">Nivel {{ lugar.nivel }}</p>
+    </div>
+  </NuxtLink>
 </template>
 
-<script setup>
-const { data: lugares } = await useFetch('/api', {
-  default: () => []
+<script setup lang="ts">
+import { horarioTexto, type Lugar } from '../../shared/lugar'
+
+const props = defineProps<{ lugar: Lugar }>()
+const superficieLabel = computed(() => {
+  if (props.lugar.superficie === 'losa') return 'Losa'
+  if (props.lugar.superficie === 'playa') return 'Playa'
+  return 'Indoor'
 })
 </script>

@@ -37,6 +37,10 @@ node_modules/
 .cache
 dist
 
+# Uploaded venue photos
+public/uploads/*
+!public/uploads/.gitkeep
+
 # Mac OSX
 .DS_Store
 

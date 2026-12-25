@@ -23,6 +23,6 @@ npm run preview
 npm run generate
 ```
 
-La lista de lugares se pide a `/api` en la misma app Nuxt. El formulario de registro se muestra, pero todavía no guarda.
+La lista, el alta y los reportes viven en la misma app Nuxt. `GET /api` devuelve los lugares. El registro guarda en `.data/lugares.json`. El mapa usa OpenStreetMap y no necesita una clave.
 
 Documentación de Nuxt: [https://nuxt.com](https://nuxt.com).
