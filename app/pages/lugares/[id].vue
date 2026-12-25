@@ -48,7 +48,7 @@
         :aria-expanded="reporteAbierto"
         @click="reporteAbierto = !reporteAbierto"
       >
-        Reportar datos viejos o incorrectos
+        Reportar algo del lugar
         <span class="report-arrow" aria-hidden="true">▾</span>
       </button>
       <div v-if="reporteAbierto" class="report-box">
