@@ -27,11 +27,6 @@ export default defineEventHandler(async (event) => {
   }
   lugar.reportes.push(reporte)
   await writeLugares(lugares)
-  try {
-    await enviarCorreoReporte(lugar, reporte)
-  } catch (error) {
-    console.error('No se pudo enviar el correo del reporte', error)
-  }
   setResponseStatus(event, 201)
   return reporte
 })

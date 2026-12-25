@@ -1,89 +1,24 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { extname, join } from 'node:path'
-import { DIAS, NIVELES, SUPERFICIES, esUrlGoogleMaps, normalizarTikTok, type Dia, type Lugar, type Nivel, type Superficie } from '../../shared/lugar'
-
-function field(parts: Array<{ name?: string; data: Buffer; filename?: string; type?: string }>, name: string) {
-  return parts.find((part) => part.name === name && !part.filename)
-}
-
-function filePart(parts: Array<{ name?: string; data: Buffer; filename?: string; type?: string }>, name: string) {
-  return parts.find((part) => part.name === name && part.filename)
-}
-
-function asString(part?: { data: Buffer }) {
-  return part ? part.data.toString('utf8').trim() : ''
-}
+import type { Lugar } from '../../shared/lugar'
 
 export default defineEventHandler(async (event) => {
-  const parts = await readMultipartFormData(event)
-  if (!parts) {
-    throw createError({ statusCode: 400, statusMessage: 'Faltan los datos del lugar' })
-  }
-
-  const nombre = asString(field(parts, 'nombre'))
-  const direccion = asString(field(parts, 'direccion'))
-  const distrito = asString(field(parts, 'distrito'))
-  const horaDesde = asString(field(parts, 'horaDesde'))
-  const horaHasta = asString(field(parts, 'horaHasta'))
-  const nivel = asString(field(parts, 'nivel')) as Nivel
-  const superficie = asString(field(parts, 'superficie')) as Superficie
-  const organiza = asString(field(parts, 'organiza'))
-  const mapsUrl = asString(field(parts, 'mapsUrl'))
-  const tiktokRaw = asString(field(parts, 'tiktok'))
-  const tiktok = normalizarTikTok(tiktokRaw)
-  if (tiktokRaw && !tiktok) {
-    throw createError({ statusCode: 400, statusMessage: 'La cuenta de TikTok no es válida' })
-  }
-  const dias = asString(field(parts, 'dias'))
-    .split(',')
-    .map((dia) => dia.trim())
-    .filter((dia): dia is Dia => DIAS.includes(dia as Dia))
-
-  if (!nombre || !direccion || !distrito || !horaDesde || !horaHasta || dias.length === 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Completa nombre, dirección, distrito, días y horario' })
-  }
-  if (!mapsUrl || !esUrlGoogleMaps(mapsUrl)) {
-    throw createError({ statusCode: 400, statusMessage: 'Agrega un enlace válido de Google Maps' })
-  }
-  if (!NIVELES.includes(nivel) || !SUPERFICIES.includes(superficie)) {
-    throw createError({ statusCode: 400, statusMessage: 'Nivel o superficie no válidos' })
-  }
-
-  const upload = filePart(parts, 'foto')
-  if (!upload?.filename || upload.data.length === 0) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto es obligatoria' })
-  }
-  if (upload.data.length > 5_000_000) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto supera 5 MB' })
-  }
-  const allowed = ['image/jpeg', 'image/png', 'image/webp']
-  if (upload.type && !allowed.includes(upload.type)) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG o WebP' })
-  }
-  const extension = extname(upload.filename).toLowerCase() || '.jpg'
-  const filename = `${randomUUID()}${extension}`
-  const uploadsDir = join(process.cwd(), 'public', 'uploads')
-  await mkdir(uploadsDir, { recursive: true })
-  await writeFile(join(uploadsDir, filename), upload.data)
-  const foto = `/uploads/${filename}`
-
-  const coords = await geocodeDireccion(direccion, distrito)
+  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: true })
+  const coords = await geocodeDireccion(datos.direccion, datos.distrito)
   const lugares = await readLugares()
   const lugar: Lugar = {
     id: randomUUID(),
-    nombre,
-    direccion,
-    distrito,
-    dias,
-    horaDesde,
-    horaHasta,
-    nivel,
-    superficie,
-    foto,
-    organiza,
-    tiktok,
-    mapsUrl,
+    nombre: datos.nombre,
+    direccion: datos.direccion,
+    distrito: datos.distrito,
+    dias: datos.dias,
+    horaDesde: datos.horaDesde,
+    horaHasta: datos.horaHasta,
+    nivel: datos.nivel,
+    superficie: datos.superficie,
+    foto: datos.fotoNueva || '',
+    organiza: datos.organiza,
+    tiktok: datos.tiktok,
+    mapsUrl: datos.mapsUrl,
     lat: coords.lat,
     lng: coords.lng,
     reportes: []

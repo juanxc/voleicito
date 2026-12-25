@@ -25,13 +25,6 @@ npm run generate
 
 La lista, el alta y los reportes viven en la misma app Nuxt. `GET /api` devuelve los lugares. El registro guarda en `.data/lugares.json`. El mapa usa OpenStreetMap y no necesita una clave.
 
-Cuando alguien envía un reporte, el servidor guarda el reporte y manda un correo a `voleyfuego@gmail.com`. Copia `.env.example` a `.env` y completa:
-
-- `NUXT_SMTP_USER`: la cuenta de Gmail que envía el correo
-- `NUXT_SMTP_PASS`: la contraseña de aplicación de esa cuenta de Gmail
-- `NUXT_SMTP_FROM`: opcional; si queda vacío, se usa `NUXT_SMTP_USER`
-- `NUXT_REPORT_EMAIL_TO`: destino del aviso; por defecto `voleyfuego@gmail.com`
-
-Reinicia `npm run dev` después de guardar `.env`. Sin esas variables el reporte se guarda y el correo no se envía.
+Para editar un lugar, copia `.env.example` a `.env` y pon tu propia `NUXT_ADMIN_PASSWORD`. Reinicia `npm run dev`. En la ficha del lugar, por ejemplo `/lugares/los-pinos`, pulsa Editar lugar e ingresa esa contraseña. El registro sigue abierto para cualquiera. Si la variable está vacía, la edición permanece cerrada.
 
 Documentación de Nuxt: [https://nuxt.com](https://nuxt.com).
