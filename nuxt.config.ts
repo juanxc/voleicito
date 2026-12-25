@@ -1,6 +1,14 @@
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-24',
   css: ['~/assets/css/main.css', 'leaflet/dist/leaflet.css'],
+  runtimeConfig: {
+    smtpHost: 'smtp.gmail.com',
+    smtpPort: '465',
+    smtpUser: '',
+    smtpPass: '',
+    smtpFrom: '',
+    reportEmailTo: 'voleyfuego@gmail.com'
+  },
   app: {
     head: {
       title: 'voleicito',
