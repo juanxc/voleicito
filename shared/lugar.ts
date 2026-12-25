@@ -35,6 +35,7 @@ export type Lugar = {
   foto: string
   organiza: string
   tiktok: string
+  mapsUrl: string
   lat: number | null
   lng: number | null
   reportes: ReporteLugar[]
@@ -58,10 +59,34 @@ export function enlaceTikTok(usuario: string) {
   return user ? `https://www.tiktok.com/@${user}` : ''
 }
 
-export function enlaceComoLlegar(lugar: Pick<Lugar, 'direccion' | 'distrito' | 'lat' | 'lng'>) {
+export function esUrlGoogleMaps(value: string) {
+  try {
+    const url = new URL(value.trim())
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return false
+    const host = url.hostname.replace(/^www\./, '')
+    return (
+      host === 'google.com' ||
+      host === 'maps.google.com' ||
+      host === 'maps.app.goo.gl' ||
+      host === 'goo.gl' ||
+      host.endsWith('.google.com')
+    ) && (host !== 'google.com' || url.pathname.startsWith('/maps'))
+  } catch {
+    return false
+  }
+}
+
+export function mapsUrlDesdeCoordenadas(lat: number, lng: number) {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+}
+
+export function enlaceComoLlegar(lugar: Pick<Lugar, 'mapsUrl' | 'direccion' | 'distrito' | 'lat' | 'lng'>) {
+  if (lugar.mapsUrl && esUrlGoogleMaps(lugar.mapsUrl)) {
+    return lugar.mapsUrl
+  }
   if (lugar.lat != null && lugar.lng != null) {
-    return `https://www.openstreetmap.org/?mlat=${lugar.lat}&mlon=${lugar.lng}#map=17/${lugar.lat}/${lugar.lng}`
+    return mapsUrlDesdeCoordenadas(lugar.lat, lugar.lng)
   }
   const query = encodeURIComponent(`${lugar.direccion}, ${lugar.distrito}`)
-  return `https://www.openstreetmap.org/search?query=${query}`
+  return `https://www.google.com/maps/search/?api=1&query=${query}`
 }

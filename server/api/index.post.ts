@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
-import { DIAS, NIVELES, SUPERFICIES, normalizarTikTok, type Dia, type Lugar, type Nivel, type Superficie } from '../../shared/lugar'
+import { DIAS, NIVELES, SUPERFICIES, esUrlGoogleMaps, normalizarTikTok, type Dia, type Lugar, type Nivel, type Superficie } from '../../shared/lugar'
 
 function field(parts: Array<{ name?: string; data: Buffer; filename?: string; type?: string }>, name: string) {
   return parts.find((part) => part.name === name && !part.filename)
@@ -29,6 +29,7 @@ export default defineEventHandler(async (event) => {
   const nivel = asString(field(parts, 'nivel')) as Nivel
   const superficie = asString(field(parts, 'superficie')) as Superficie
   const organiza = asString(field(parts, 'organiza'))
+  const mapsUrl = asString(field(parts, 'mapsUrl'))
   const tiktokRaw = asString(field(parts, 'tiktok'))
   const tiktok = normalizarTikTok(tiktokRaw)
   if (tiktokRaw && !tiktok) {
@@ -42,27 +43,30 @@ export default defineEventHandler(async (event) => {
   if (!nombre || !direccion || !distrito || !horaDesde || !horaHasta || dias.length === 0) {
     throw createError({ statusCode: 400, statusMessage: 'Completa nombre, dirección, distrito, días y horario' })
   }
+  if (!mapsUrl || !esUrlGoogleMaps(mapsUrl)) {
+    throw createError({ statusCode: 400, statusMessage: 'Agrega un enlace válido de Google Maps' })
+  }
   if (!NIVELES.includes(nivel) || !SUPERFICIES.includes(superficie)) {
     throw createError({ statusCode: 400, statusMessage: 'Nivel o superficie no válidos' })
   }
 
-  let foto = `/canchas/${superficie}.svg`
   const upload = filePart(parts, 'foto')
-  if (upload?.filename && upload.data.length > 0) {
-    if (upload.data.length > 5_000_000) {
-      throw createError({ statusCode: 400, statusMessage: 'La foto supera 5 MB' })
-    }
-    const allowed = ['image/jpeg', 'image/png', 'image/webp']
-    if (upload.type && !allowed.includes(upload.type)) {
-      throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG o WebP' })
-    }
-    const extension = extname(upload.filename).toLowerCase() || '.jpg'
-    const filename = `${randomUUID()}${extension}`
-    const uploadsDir = join(process.cwd(), 'public', 'uploads')
-    await mkdir(uploadsDir, { recursive: true })
-    await writeFile(join(uploadsDir, filename), upload.data)
-    foto = `/uploads/${filename}`
+  if (!upload?.filename || upload.data.length === 0) {
+    throw createError({ statusCode: 400, statusMessage: 'La foto es obligatoria' })
   }
+  if (upload.data.length > 5_000_000) {
+    throw createError({ statusCode: 400, statusMessage: 'La foto supera 5 MB' })
+  }
+  const allowed = ['image/jpeg', 'image/png', 'image/webp']
+  if (upload.type && !allowed.includes(upload.type)) {
+    throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG o WebP' })
+  }
+  const extension = extname(upload.filename).toLowerCase() || '.jpg'
+  const filename = `${randomUUID()}${extension}`
+  const uploadsDir = join(process.cwd(), 'public', 'uploads')
+  await mkdir(uploadsDir, { recursive: true })
+  await writeFile(join(uploadsDir, filename), upload.data)
+  const foto = `/uploads/${filename}`
 
   const coords = await geocodeDireccion(direccion, distrito)
   const lugares = await readLugares()
@@ -79,6 +83,7 @@ export default defineEventHandler(async (event) => {
     foto,
     organiza,
     tiktok,
+    mapsUrl,
     lat: coords.lat,
     lng: coords.lng,
     reportes: []

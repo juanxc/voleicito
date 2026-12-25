@@ -41,12 +41,17 @@
       </div>
     </article>
 
-    <p v-if="lugar && !reporteAbierto">
-      <button type="button" class="report-toggle" @click="reporteAbierto = true">Reportar datos viejos o incorrectos</button>
-    </p>
-
-    <section v-if="lugar && reporteAbierto" class="report-box">
-      <h2>Reportar datos viejos o incorrectos</h2>
+    <section v-if="lugar" class="report-panel">
+      <button
+        type="button"
+        class="report-bar"
+        :aria-expanded="reporteAbierto"
+        @click="reporteAbierto = !reporteAbierto"
+      >
+        Reportar datos viejos o incorrectos
+        <span class="report-arrow" aria-hidden="true">▾</span>
+      </button>
+      <div v-if="reporteAbierto" class="report-box">
       <form @submit.prevent="enviarReporte">
         <label class="form-field">
           Motivo
@@ -63,6 +68,7 @@
         <p v-if="reporteMensaje" class="banner" :class="{ 'banner-error': reporteError }">{{ reporteMensaje }}</p>
         <button type="submit" class="btn btn-secondary">Enviar reporte</button>
       </form>
+      </div>
     </section>
   </div>
 </template>

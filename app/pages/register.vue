@@ -21,6 +21,10 @@
         Distrito
         <input v-model="form.distrito" type="text" required placeholder="Distrito" />
       </label>
+      <label class="form-field">
+        Enlace de Google Maps
+        <input v-model="form.mapsUrl" type="url" required placeholder="https://maps.google.com/..." />
+      </label>
 
       <fieldset class="form-field">
         <legend>Qué días se juega?</legend>
@@ -67,9 +71,9 @@
         <span class="file-hint">Si hay cuenta, la ficha muestra el enlace. No detectamos si está en vivo.</span>
       </label>
       <label class="form-field">
-        Foto (opcional)
-        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" @change="onFoto" />
-        <span class="file-hint">{{ foto ? foto.name : 'JPG, PNG o WebP, hasta 5 MB. Si no subes una, usamos una imagen de la superficie.' }}</span>
+        Foto
+        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" required @change="onFoto" />
+        <span class="file-hint">{{ foto ? foto.name : 'Obligatoria. JPG, PNG o WebP, hasta 5 MB.' }}</span>
       </label>
 
       <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
@@ -93,7 +97,8 @@ const form = reactive({
   nivel: 'Barrio',
   superficie: 'losa',
   organiza: '',
-  tiktok: ''
+  tiktok: '',
+  mapsUrl: ''
 })
 const foto = ref<File | null>(null)
 const guardando = ref(false)
@@ -113,6 +118,11 @@ async function guardar() {
     mensaje.value = 'Elige al menos un día de juego.'
     return
   }
+  if (!foto.value) {
+    errorGuardado.value = true
+    mensaje.value = 'La foto es obligatoria.'
+    return
+  }
 
   const body = new FormData()
   body.set('nombre', form.nombre)
@@ -125,9 +135,8 @@ async function guardar() {
   body.set('superficie', form.superficie)
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
-  if (foto.value) {
-    body.set('foto', foto.value)
-  }
+  body.set('mapsUrl', form.mapsUrl)
+  body.set('foto', foto.value)
 
   guardando.value = true
   try {

@@ -1,16 +1,15 @@
 :root {
-  --ink: #1b2433;
-  --muted: #5d6b7c;
-  --line: #d5dbe3;
-  --paper: #eef1f6;
+  --ink: #243028;
+  --muted: #5f6d64;
+  --line: #d5ddd4;
+  --paper: #f4f1ea;
   --card: #ffffff;
-  --brand: #d9480f;
-  --brand-dark: #b53a0b;
-  --navy: #1e2f4d;
-  --navy-soft: #2b4570;
-  --chip: #e8eef8;
-  --warn: #9a3412;
-  --warn-bg: #ffedd5;
+  --brand: #3f6b4e;
+  --brand-dark: #315640;
+  --header: #2c3a32;
+  --chip: #e7efe8;
+  --warn: #8a3b12;
+  --warn-bg: #f3e0d2;
   color: var(--ink);
   background: var(--paper);
   font-family: "Avenir Next", "Segoe UI", sans-serif;
@@ -31,7 +30,7 @@ body {
 
 body {
   background:
-    linear-gradient(180deg, #e4ebf5 0, var(--paper) 220px);
+    linear-gradient(180deg, #e7efe6 0, var(--paper) 220px);
 }
 
 a {
@@ -48,8 +47,8 @@ a {
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1.25rem;
-  background: var(--navy);
-  color: #f4f7fb;
+  background: var(--header);
+  color: #f3f6f2;
   position: sticky;
   top: 0;
   z-index: 1200;
@@ -71,7 +70,7 @@ a {
 
 .site-nav a:not(.btn) {
   text-decoration: none;
-  color: #d5deea;
+  color: #d5e0d6;
 }
 
 .page {
@@ -137,7 +136,7 @@ h1 {
 
 .btn-secondary {
   background: #fff;
-  color: var(--navy);
+  color: var(--header);
   border: 1px solid var(--line);
 }
 
@@ -149,23 +148,17 @@ h1 {
   width: 100%;
 }
 
-.btn-compact {
-  padding: 0.4rem 0.7rem;
-  font-size: 0.85rem;
-  white-space: nowrap;
-  align-self: end;
-}
-
 .filters {
   display: grid;
-  grid-template-columns: 2fr repeat(4, minmax(0, 1fr)) auto;
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr)) minmax(7.5rem, auto);
   gap: 0.75rem;
+  align-items: end;
   margin-bottom: 1rem;
   padding: 1rem;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(30, 47, 77, 0.05);
+  box-shadow: 0 8px 24px rgba(44, 58, 50, 0.05);
 }
 
 .filters label,
@@ -177,12 +170,31 @@ h1 {
   font-size: 0.92rem;
 }
 
+.filter-action {
+  width: 100%;
+  min-height: 2.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--brand-dark);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-action:hover {
+  background: #dce8de;
+}
+
 input,
 select,
 textarea {
   width: 100%;
   padding: 0.65rem 0.75rem;
-  border: 1px solid #c5ced8;
+  border: 1px solid #c5d0c6;
   border-radius: 8px;
   font: inherit;
   background: #fff;
@@ -211,7 +223,7 @@ textarea {
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: #e4ebf3;
+  background: #e4ebe3;
 }
 
 .file-input {
@@ -237,7 +249,7 @@ textarea {
   border: 1px solid var(--line);
   border-radius: 14px;
   text-decoration: none;
-  box-shadow: 0 10px 24px rgba(30, 47, 77, 0.05);
+  box-shadow: 0 10px 24px rgba(44, 58, 50, 0.05);
 }
 
 .venue-card img,
@@ -261,7 +273,7 @@ textarea {
 }
 
 .venue-level {
-  color: var(--navy) !important;
+  color: var(--header) !important;
   font-weight: 700;
 }
 
@@ -280,7 +292,7 @@ textarea {
 
 .register-form,
 .detail-card,
-.report-box {
+.report-panel {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -323,7 +335,7 @@ fieldset.form-field legend {
   border: 1px solid var(--line);
   border-radius: 999px;
   font-weight: 500;
-  background: #f8fafc;
+  background: #f7faf6;
 }
 
 .time-row {
@@ -356,17 +368,34 @@ fieldset.form-field legend {
   gap: 0.6rem;
 }
 
-.report-toggle {
-  display: inline-flex;
+.report-panel {
+  overflow: hidden;
+}
+
+.report-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin: 0;
-  padding: 0;
+  padding: 0.95rem 1.15rem;
   border: 0;
-  background: none;
-  color: var(--navy-soft);
+  background: var(--chip);
+  color: var(--header);
   font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
+  font-weight: 700;
+  text-align: left;
   cursor: pointer;
+}
+
+.report-arrow {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+
+.report-bar[aria-expanded="true"] .report-arrow {
+  transform: rotate(180deg);
 }
 
 .report-box h2 {
@@ -379,11 +408,6 @@ fieldset.form-field legend {
   .detail-card,
   .time-row {
     grid-template-columns: 1fr;
-  }
-
-  .btn-compact {
-    width: auto;
-    justify-self: start;
   }
 
   .site-header {
