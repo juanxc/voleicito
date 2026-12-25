@@ -141,12 +141,6 @@
             <button type="button" class="btn btn-panel" @click="marcarReporte(reporte.id, { atendido: true })">
               <span aria-hidden="true">✓</span> Atendido
             </button>
-            <button type="button" class="btn btn-panel btn-secondary" @click="marcarReporte(reporte.id, { leido: true })">
-              <span aria-hidden="true">◉</span> Leído
-            </button>
-            <button type="button" class="btn btn-panel btn-secondary" @click="marcarReporte(reporte.id, { leido: false })">
-              <span aria-hidden="true">○</span> No leído
-            </button>
           </div>
         </div>
       </article>
@@ -208,8 +202,16 @@ function abrirEdicion(id: string) {
   editandoId.value = editandoId.value === id ? '' : id
 }
 
-function abrirReporte(id: string) {
-  reporteAbierto.value = reporteAbierto.value === id ? '' : id
+async function abrirReporte(id: string) {
+  if (reporteAbierto.value === id) {
+    reporteAbierto.value = ''
+    return
+  }
+  reporteAbierto.value = id
+  const reporte = reportes.value.find((item) => item.id === id)
+  if (reporte && !reporte.leido) {
+    await marcarReporte(id, { leido: true })
+  }
 }
 
 async function entrar() {
