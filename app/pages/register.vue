@@ -13,7 +13,15 @@
     <form v-else class="register-form" @submit.prevent="guardar">
       <label class="form-field">
         Como se llama?
-        <input v-model="form.nombre" type="text" required placeholder="Cancha" />
+        <input
+          v-model="form.nombre"
+          type="text"
+          required
+          placeholder="Cancha"
+          @input="limpiarNombre"
+          @blur="revisarNombre(form.nombre)"
+        />
+        <p v-if="nombreOcupado" class="banner banner-error">Ya hay una cancha con ese nombre.</p>
       </label>
       <label class="form-field">
         Donde queda?
@@ -120,6 +128,7 @@ const turnstileEl = ref<HTMLElement | null>(null)
 const turnstileToken = ref('')
 const siteKey = computed(() => String(useRuntimeConfig().public.turnstileSiteKey || ''))
 const { lat, lng } = useUbicacionFormulario(form)
+const { nombreOcupado, revisarNombre, limpiarNombre } = useNombreCancha()
 
 function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
@@ -165,6 +174,11 @@ onMounted(() => {
 async function guardar() {
   mensaje.value = ''
   errorGuardado.value = false
+  if (await revisarNombre(form.nombre)) {
+    errorGuardado.value = true
+    mensaje.value = 'Ya hay una cancha con ese nombre.'
+    return
+  }
   if (form.dias.length === 0) {
     errorGuardado.value = true
     mensaje.value = 'Elige al menos un día de juego.'

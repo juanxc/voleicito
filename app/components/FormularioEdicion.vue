@@ -3,7 +3,15 @@
     <h2>Editar cancha</h2>
     <label class="form-field">
       Como se llama?
-      <input v-model="form.nombre" type="text" required placeholder="Cancha" />
+      <input
+        v-model="form.nombre"
+        type="text"
+        required
+        placeholder="Cancha"
+        @input="limpiarNombre"
+        @blur="revisarNombre(form.nombre)"
+      />
+      <p v-if="nombreOcupado" class="banner banner-error">Ya hay una cancha con ese nombre.</p>
     </label>
     <label class="form-field">
       Donde queda?
@@ -127,12 +135,14 @@ const mensaje = ref('')
 const errorGuardado = ref(false)
 const lugarActual = ref(props.lugar)
 const { lat, lng, actualizarUbicacion, pausarLectura, reanudarLectura } = useUbicacionFormulario(form)
+const { nombreOcupado, revisarNombre, limpiarNombre } = useNombreCancha(() => props.lugar.id)
 
 const fotos = computed(() => fotosDe(lugarActual.value))
 
 function llenarFormulario(actual: Lugar) {
   pausarLectura()
   form.nombre = actual.nombre
+  limpiarNombre()
   form.direccion = actual.direccion
   form.distrito = actual.distrito
   form.dias = [...actual.dias]
@@ -176,6 +186,11 @@ async function quitarFoto(fotoId: string) {
 async function guardarEdicion() {
   mensaje.value = ''
   errorGuardado.value = false
+  if (await revisarNombre(form.nombre)) {
+    errorGuardado.value = true
+    mensaje.value = 'Ya hay una cancha con ese nombre.'
+    return
+  }
   if (form.dias.length === 0) {
     errorGuardado.value = true
     mensaje.value = 'Elige al menos un día de juego.'
