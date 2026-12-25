@@ -24,7 +24,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20251224.0",
     "@types/leaflet": "^1.9.23",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.5",
     "wrangler": "^4.54.0"
   }
 }
