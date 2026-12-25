@@ -1,4 +1,11 @@
+import { execFile } from 'node:child_process'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { promisify } from 'node:util'
 import type { H3Event } from 'h3'
+
+const execFileAsync = promisify(execFile)
 
 export const FOTO_MAX_BYTES = 7_000_000
 export const LADO_FICHA = 1600
@@ -27,6 +34,32 @@ type ImagesBinding = {
 
 function bytesDe(data: Buffer | Uint8Array) {
   return data instanceof Uint8Array ? data : new Uint8Array(data)
+}
+
+function esHeic(data: Uint8Array) {
+  if (data.length < 12) return false
+  const tipo = Buffer.from(data.subarray(4, 8)).toString('ascii')
+  if (tipo !== 'ftyp') return false
+  const marca = Buffer.from(data.subarray(8, 12)).toString('ascii')
+  return ['heic', 'heif', 'mif1', 'msf1', 'heix', 'hevc', 'hevx'].includes(marca)
+}
+
+async function jpegDesdeHeic(data: Uint8Array) {
+  if (process.platform !== 'darwin') {
+    throw createError({ statusCode: 400, statusMessage: 'No se pudo convertir la foto HEIC' })
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'voleicito-heic-'))
+  const entrada = join(dir, 'foto.heic')
+  const salida = join(dir, 'foto.jpg')
+  try {
+    await writeFile(entrada, data)
+    await execFileAsync('/usr/bin/sips', ['-s', 'format', 'jpeg', entrada, '--out', salida])
+    return new Uint8Array(await readFile(salida))
+  } catch {
+    throw createError({ statusCode: 400, statusMessage: 'No se pudo convertir la foto HEIC' })
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
 }
 
 export function validarFoto(upload: { filename?: string; data: Buffer; type?: string }) {
@@ -93,9 +126,10 @@ export async function convertirFoto(event: H3Event, data: Buffer | Uint8Array) {
     }
   }
   if (process.versions?.node) {
+    const fuente = esHeic(bytes) ? await jpegDesdeHeic(bytes) : bytes
     return {
-      ficha: await webpLocal(bytes, LADO_FICHA),
-      tarjeta: await webpLocal(bytes, LADO_TARJETA)
+      ficha: await webpLocal(fuente, LADO_FICHA),
+      tarjeta: await webpLocal(fuente, LADO_TARJETA)
     }
   }
   throw createError({
