@@ -62,7 +62,6 @@
     <div v-if="!error && lugares.length > 0" class="orden-row">
       <span class="orden-total">{{ filtrados.length }} {{ filtrados.length === 1 ? 'cancha' : 'canchas' }}</span>
       <span class="orden-control">
-        <span class="orden-label">Ordenar por</span>
         <button
           type="button"
           class="orden-opcion"

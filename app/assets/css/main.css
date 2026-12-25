@@ -72,11 +72,6 @@ a {
   gap: 0.45rem;
 }
 
-.orden-label {
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
 .orden-opcion {
   border: 1px solid var(--line);
   border-radius: 999px;
