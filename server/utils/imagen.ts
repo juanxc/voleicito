@@ -4,7 +4,16 @@ export const FOTO_MAX_BYTES = 7_000_000
 export const LADO_FICHA = 1600
 export const LADO_TARJETA = 1200
 
-const TIPOS = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const TIPOS = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence'
+])
+const EXTENSIONES = /\.(jpe?g|png|webp|heic|heif|hif)$/i
 
 type ImagesBinding = {
   info: (input: ReadableStream | ArrayBuffer | Uint8Array) => Promise<{ width: number; height: number }>
@@ -27,8 +36,10 @@ export function validarFoto(upload: { filename?: string; data: Buffer; type?: st
   if (upload.data.length > FOTO_MAX_BYTES) {
     throw createError({ statusCode: 400, statusMessage: 'La foto supera 7 MB' })
   }
-  if (upload.type && !TIPOS.has(upload.type)) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG o WebP' })
+  const tipo = (upload.type || '').toLowerCase()
+  const tipoGenerico = !tipo || tipo === 'application/octet-stream'
+  if (tipoGenerico ? !EXTENSIONES.test(upload.filename) : !TIPOS.has(tipo)) {
+    throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG, WebP, HEIC o HEIF' })
   }
 }
 

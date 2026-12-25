@@ -80,8 +80,8 @@
       </label>
       <label class="form-field">
         Fotos
-        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple required @change="onFotos" />
-        <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
+        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple required @change="onFotos" />
+        <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
       </label>
 
       <div v-if="siteKey" ref="turnstileEl" class="turnstile-box"></div>

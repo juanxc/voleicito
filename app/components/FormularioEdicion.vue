@@ -85,8 +85,8 @@
     </div>
     <label class="form-field">
       Agregar fotos
-      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onFotos" />
-      <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
+      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple @change="onFotos" />
+      <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
     </label>
 
     <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
