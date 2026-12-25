@@ -104,6 +104,55 @@ export function esUrlGoogleMaps(value: string) {
   }
 }
 
+export function coordenadasValidas(lat: number, lng: number) {
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
+}
+
+function parCoordenadas(latTexto: string, lngTexto: string) {
+  const lat = Number(latTexto)
+  const lng = Number(lngTexto)
+  return coordenadasValidas(lat, lng) ? { lat, lng } : null
+}
+
+export function coordenadasDeMapsUrl(value: string) {
+  const texto = value.trim()
+  if (!texto) return null
+
+  const lugar = texto.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/)
+  if (lugar) {
+    const coords = parCoordenadas(lugar[1], lugar[2])
+    if (coords) return coords
+  }
+
+  try {
+    const url = new URL(texto)
+    for (const clave of ['q', 'query', 'll', 'destination', 'center']) {
+      const raw = url.searchParams.get(clave) || ''
+      const par = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/)
+      if (par) {
+        const coords = parCoordenadas(par[1], par[2])
+        if (coords) return coords
+      }
+    }
+  } catch {
+    // El texto puede no ser una URL absoluta; se siguen buscando coordenadas en el enlace.
+  }
+
+  const centro = texto.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+  if (centro) {
+    const coords = parCoordenadas(centro[1], centro[2])
+    if (coords) return coords
+  }
+
+  const camino = texto.match(/\/maps\/(?:place|search|dir)\/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/)
+  if (camino) {
+    const coords = parCoordenadas(camino[1], camino[2])
+    if (coords) return coords
+  }
+
+  return null
+}
+
 export function mapsUrlDesdeCoordenadas(lat: number, lng: number) {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 }

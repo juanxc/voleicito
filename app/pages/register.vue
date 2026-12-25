@@ -27,6 +27,12 @@
         Enlace de Google Maps
         <input v-model="form.mapsUrl" type="url" required placeholder="https://maps.google.com/..." />
       </label>
+      <div class="form-field">
+        Ubicación en el mapa
+        <ClientOnly>
+          <MapaPin v-model:lat="lat" v-model:lng="lng" />
+        </ClientOnly>
+      </div>
 
       <fieldset class="form-field">
         <legend>Qué días se juega?</legend>
@@ -113,6 +119,7 @@ const quedoEnRevision = ref(false)
 const turnstileEl = ref<HTMLElement | null>(null)
 const turnstileToken = ref('')
 const siteKey = computed(() => String(useRuntimeConfig().public.turnstileSiteKey || ''))
+const { lat, lng } = useUbicacionFormulario(form)
 
 function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
@@ -186,6 +193,10 @@ async function guardar() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
+  if (lat.value != null && lng.value != null) {
+    body.set('lat', String(lat.value))
+    body.set('lng', String(lng.value))
+  }
   body.set('foto', fotos.value[0])
   if (turnstileToken.value) body.set('cf-turnstile-response', turnstileToken.value)
 

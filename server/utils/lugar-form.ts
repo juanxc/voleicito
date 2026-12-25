@@ -2,6 +2,7 @@ import {
   DIAS,
   NIVELES,
   SUPERFICIES,
+  coordenadasValidas,
   esUrlGoogleMaps,
   normalizarTikTok,
   type Dia,
@@ -24,6 +25,8 @@ export type DatosLugarFormulario = {
   organiza: string
   tiktok: string
   mapsUrl: string
+  lat: number | null
+  lng: number | null
   turnstile: string
   foto: FormPart | null
 }
@@ -38,6 +41,13 @@ function filePart(parts: FormPart[], name: string) {
 
 function asString(part?: { data: Buffer }) {
   return part ? part.data.toString('utf8').trim() : ''
+}
+
+function asCoord(parts: FormPart[], name: string) {
+  const raw = asString(field(parts, name))
+  if (!raw) return null
+  const value = Number(raw)
+  return Number.isFinite(value) ? value : null
 }
 
 export function leerFoto(parts: FormPart[] | undefined, obligatoria: boolean) {
@@ -89,6 +99,12 @@ export async function leerFormularioLugar(
     throw createError({ statusCode: 400, statusMessage: 'Nivel o superficie no válidos' })
   }
 
+  const lat = asCoord(parts, 'lat')
+  const lng = asCoord(parts, 'lng')
+  if ((lat == null) !== (lng == null) || (lat != null && lng != null && !coordenadasValidas(lat, lng))) {
+    throw createError({ statusCode: 400, statusMessage: 'La ubicación del pin no es válida' })
+  }
+
   return {
     nombre,
     direccion,
@@ -101,6 +117,8 @@ export async function leerFormularioLugar(
     organiza,
     tiktok,
     mapsUrl,
+    lat,
+    lng,
     turnstile: asString(field(parts, 'cf-turnstile-response')) || asString(field(parts, 'turnstile')),
     foto: leerFoto(parts, opciones.fotoObligatoria)
   }

@@ -45,7 +45,7 @@ Si `NUXT_ADMIN_PASSWORD` está vacía, nadie puede editar, aprobar ni inactivar.
 
 ## Registro, revisión y fotos
 
-Cualquiera puede registrar una cancha. Hacen falta de 1 a 3 fotos, en JPG, PNG o WebP, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP, sin recortar: un archivo para la ficha, con el lado más largo de hasta 1600 px, y otro para la tarjeta, de hasta 1200 px. El recorte centrado lo sigue haciendo el diseño actual.
+Cualquiera puede registrar una cancha. Si el enlace de Google Maps trae coordenadas, el pin se coloca ahí; si no, se usa la dirección. En el registro y en la edición se puede arrastrar el pin en el mapa de OpenStreetMap antes de guardar. **Cómo llegar** sigue abriendo Google Maps. Hacen falta de 1 a 3 fotos, en JPG, PNG o WebP, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP, sin recortar: un archivo para la ficha, con el lado más largo de hasta 1600 px, y otro para la tarjeta, de hasta 1200 px. El recorte centrado lo sigue haciendo el diseño actual.
 
 El registro usa Turnstile. El servidor valida el token antes de guardar. Sin las claves, en tu máquina el registro local puede probarse; en el sitio publicado el registro queda cerrado hasta configurar Turnstile.
 

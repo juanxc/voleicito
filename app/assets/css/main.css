@@ -255,6 +255,21 @@ textarea {
   background: #efe4ec;
 }
 
+.pin-map-wrap {
+  margin: 0;
+}
+
+.pin-map {
+  height: 240px;
+}
+
+.pin-mapa {
+  border-radius: 50%;
+  background: #8e3a6b;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px #8e3a6b;
+}
+
 .file-input {
   padding: 0.45rem;
 }

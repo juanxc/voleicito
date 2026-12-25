@@ -17,6 +17,12 @@
       Enlace de Google Maps
       <input v-model="form.mapsUrl" type="url" required placeholder="https://maps.google.com/..." />
     </label>
+    <div class="form-field">
+      Ubicación en el mapa
+      <ClientOnly>
+        <MapaPin v-model:lat="lat" v-model:lng="lng" />
+      </ClientOnly>
+    </div>
 
     <fieldset class="form-field">
       <legend>Qué días se juega?</legend>
@@ -120,10 +126,12 @@ const guardando = ref(false)
 const mensaje = ref('')
 const errorGuardado = ref(false)
 const lugarActual = ref(props.lugar)
+const { lat, lng, actualizarUbicacion, pausarLectura, reanudarLectura } = useUbicacionFormulario(form)
 
 const fotos = computed(() => fotosDe(lugarActual.value))
 
 function llenarFormulario(actual: Lugar) {
+  pausarLectura()
   form.nombre = actual.nombre
   form.direccion = actual.direccion
   form.distrito = actual.distrito
@@ -135,11 +143,15 @@ function llenarFormulario(actual: Lugar) {
   form.organiza = actual.organiza
   form.tiktok = actual.tiktok
   form.mapsUrl = actual.mapsUrl
+  lat.value = actual.lat
+  lng.value = actual.lng
+  void nextTick(() => reanudarLectura())
 }
 
 watch(() => props.lugar, (actual) => {
   lugarActual.value = actual
   llenarFormulario(actual)
+  if (actual.lat == null || actual.lng == null) void actualizarUbicacion()
 }, { immediate: true })
 
 function onFotos(event: Event) {
@@ -182,6 +194,10 @@ async function guardarEdicion() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
+  if (lat.value != null && lng.value != null) {
+    body.set('lat', String(lat.value))
+    body.set('lng', String(lng.value))
+  }
 
   guardando.value = true
   try {

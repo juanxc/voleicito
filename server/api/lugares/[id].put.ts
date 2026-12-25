@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
   }
 
   const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
-  const coords = await geocodeDireccion(datos.direccion, datos.distrito)
+  const coords = await ubicacionParaGuardar(datos)
   const lugar = {
     ...actual,
     nombre: datos.nombre,
