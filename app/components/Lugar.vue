@@ -1,41 +1,26 @@
 <template>
   <section id="cuadroprincipal" class="venue-list">
     <article
-      v-for="(lugar, index) in lugares"
-      :key="lugar.id || index"
+      v-for="lugar in lugares"
+      :key="lugar.id"
       class="venue-card"
     >
       <img
-        src="~/assets/canchas/lospinos.jpg"
-        alt="Los Pinos"
+        :src="lugar.foto"
+        :alt="lugar.nombre"
       />
       <ul class="venue-details">
         <li class="venue-name">{{ lugar.nombre }}</li>
-        <li>Martes/Jueves/Domingo {{ lugar.horadesde }} - {{ lugar.horahasta }}</li>
+        <li>{{ lugar.horario }}</li>
         <li>{{ lugar.direccion }}</li>
-        <li>Nivel Barrio</li>
+        <li>{{ lugar.nivel }}</li>
       </ul>
     </article>
   </section>
 </template>
 
-<script>
-export default {
-  name: 'lugar',
-  data() {
-    return {
-      lugares: [],
-      errors: []
-    }
-  },
-  mounted() {
-    $fetch('http://localhost:4000/api')
-      .then((response) => {
-        this.lugares = response
-      })
-      .catch((e) => {
-        this.errors.push(e)
-      })
-  }
-}
+<script setup>
+const { data: lugares } = await useFetch('/api', {
+  default: () => []
+})
 </script>

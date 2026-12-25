@@ -23,6 +23,6 @@ npm run preview
 npm run generate
 ```
 
-La lista de lugares se pide a `http://localhost:4000/api`. El formulario de registro se muestra, pero todavía no guarda.
+La lista de lugares se pide a `/api` en la misma app Nuxt. El formulario de registro se muestra, pero todavía no guarda.
 
 Documentación de Nuxt: [https://nuxt.com](https://nuxt.com).
