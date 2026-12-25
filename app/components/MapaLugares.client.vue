@@ -50,8 +50,8 @@ async function renderMap() {
       if (lugar.lat == null || lugar.lng == null) continue
       const marker = L.circleMarker([lugar.lat, lugar.lng], {
         radius: 9,
-        color: '#3f6b4e',
-        fillColor: '#3f6b4e',
+        color: '#8e3a6b',
+        fillColor: '#8e3a6b',
         fillOpacity: 0.85
       }).addTo(map)
       marker.bindPopup(`<strong>${lugar.nombre}</strong><br>${lugar.direccion}`)
