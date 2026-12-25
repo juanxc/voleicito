@@ -2,7 +2,7 @@
 
 voleicito sirve para encontrar dónde jugar vóley. Muestra canchas y pichangas, permite filtrar por distrito, día, hora, nivel o superficie, y abre la ficha de cada lugar con el enlace para llegar.
 
-La app está hecha con Nuxt 4 y Vue 3. El mapa usa OpenStreetMap y no necesita una clave.
+La app está hecha con Nuxt 4 y Vue 3. El mapa usa Leaflet y OpenStreetMap, sin clave.
 
 ## Cómo correrla con Node 24
 
@@ -17,29 +17,54 @@ npm run dev
 
 La app queda en [http://localhost:3000](http://localhost:3000).
 
-También puedes generar la versión de producción:
+Si faltan las claves de Neon, `npm run dev` usa un modo local. Lee `.data/lugares.json` sin borrarlo y guarda los cambios en `.data/lugares-app.json`. Las fotos convertidas quedan en `.data/fotos`. Esos archivos no entran al repositorio.
 
-```bash
-npm run build
-npm run preview
-```
+Cuando estén las claves de Neon, el mismo `npm run dev` crea las tablas si hacen falta. Si la base está vacía y existe `.data/lugares.json`, importa esos lugares como aprobados y activos, y no borra el archivo original ni las fotos locales.
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env`. El archivo de ejemplo deja la contraseña vacía:
+Copia `.env.example` a `.env`. El archivo de ejemplo deja todos los valores vacíos.
 
 ```bash
 NUXT_ADMIN_PASSWORD=
+NUXT_DATABASE_URL=
+NUXT_PHOTOS_ENDPOINT=
+NUXT_PHOTOS_ACCESS_KEY_ID=
+NUXT_PHOTOS_SECRET_ACCESS_KEY=
+NUXT_PHOTOS_BUCKET=
+NUXT_PHOTOS_REGION=
+NUXT_PUBLIC_TURNSTILE_SITE_KEY=
+NUXT_TURNSTILE_SECRET=
 ```
 
-En `.env` pon tu propia `NUXT_ADMIN_PASSWORD`. No subas `.env` al repositorio y no escribas la contraseña real en `.env.example`. Reinicia `npm run dev` después de guardar `.env`.
+En `.env` pon tus propios valores. No subas `.env` al repositorio y no escribas secretos en `.env.example`. Reinicia `npm run dev` después de guardar `.env`.
 
-Si `NUXT_ADMIN_PASSWORD` está vacía, la edición de lugares permanece cerrada.
+`NUXT_DATABASE_URL` es la cadena de conexión del proyecto de la base. Las variables `NUXT_PHOTOS_*` son del segundo proyecto de Neon, el de las fotos. El bucket se crea privado desde el primer momento. La región por defecto, si la dejas vacía, es `us-east-2`.
 
-## Dónde se guardan los lugares
+Si `NUXT_ADMIN_PASSWORD` está vacía, nadie puede editar, aprobar ni inactivar.
 
-Los lugares se guardan en `.data/lugares.json`. El registro de un lugar nuevo está abierto para cualquiera. Los reportes también se guardan en ese archivo.
+## Registro, revisión y fotos
 
-## Editar un lugar
+Cualquiera puede registrar una cancha. Hacen falta de 1 a 3 fotos, en JPG, PNG o WebP, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP, sin recortar: un archivo para la ficha, con el lado más largo de hasta 1600 px, y otro para la tarjeta, de hasta 1200 px. El recorte centrado lo sigue haciendo el diseño actual.
 
-Para editar un lugar hace falta la contraseña de administración. Abre la ficha, por ejemplo `/lugares/los-pinos`, pulsa **Editar lugar** e ingresa la `NUXT_ADMIN_PASSWORD` de tu `.env`. El servidor comprueba esa contraseña. Si no está configurada, nadie puede editar.
+El registro usa Turnstile. El servidor valida el token antes de guardar. Sin las claves, en tu máquina el registro local puede probarse; en el sitio publicado el registro queda cerrado hasta configurar Turnstile.
+
+Una cancha nueva queda pendiente. Quien la registra ve que quedó en revisión. La lista pública y el mapa solo muestran canchas aprobadas y activas.
+
+## Editar, aprobar e inactivar
+
+Hace falta `NUXT_ADMIN_PASSWORD`. Abre **Revisión**, o la ficha de un lugar, e ingresa esa contraseña. Desde Revisión puedes aprobar una cancha pendiente, inactivarla o volver a activarla. En la ficha puedes editar los datos y las fotos, siempre entre 1 y 3.
+
+En el sitio publicado, con HTTPS, la cookie de edición va marcada como segura.
+
+## Publicar en Cloudflare Workers
+
+El frontend y la API se publican en Cloudflare Workers. El comando de construcción es:
+
+```bash
+npm run build
+```
+
+Ese comando usa el preset `cloudflare_module`. Conecta el repositorio de GitHub en Cloudflare para que cada push construya y publique. En el Worker activa el binding de Images. Las variables de Neon, Turnstile y la contraseña se cargan en Cloudflare, no en el repositorio.
+
+Las fotos públicas se piden al propio sitio. El Worker las lee del bucket privado y las guarda con la Cache API. Una foto de cancha pendiente o inactiva no entra en esa caché pública.

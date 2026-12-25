@@ -8,7 +8,9 @@
       </p>
     </header>
 
-    <form class="register-form" @submit.prevent="guardar">
+    <p v-if="quedoEnRevision" class="banner">Tu cancha quedó en revisión. Se publica cuando la aprueben.</p>
+
+    <form v-else class="register-form" @submit.prevent="guardar">
       <label class="form-field">
         Como se llama?
         <input v-model="form.nombre" type="text" required placeholder="Lugar" />
@@ -71,10 +73,13 @@
         <span class="file-hint">Si hay cuenta, la ficha muestra el enlace. No detectamos si está en vivo.</span>
       </label>
       <label class="form-field">
-        Foto
-        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" required @change="onFoto" />
-        <span class="file-hint">{{ foto ? foto.name : 'Obligatoria. JPG, PNG o WebP, hasta 5 MB.' }}</span>
+        Fotos
+        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple required @change="onFotos" />
+        <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
       </label>
+
+      <div v-if="siteKey" ref="turnstileEl" class="turnstile-box"></div>
+      <p v-else class="file-hint">Turnstile se activa cuando esté la clave del sitio.</p>
 
       <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
       <button type="submit" class="btn btn-block" :disabled="guardando">
@@ -100,15 +105,55 @@ const form = reactive({
   tiktok: '',
   mapsUrl: ''
 })
-const foto = ref<File | null>(null)
+const fotos = ref<File[]>([])
 const guardando = ref(false)
 const mensaje = ref('')
 const errorGuardado = ref(false)
+const quedoEnRevision = ref(false)
+const turnstileEl = ref<HTMLElement | null>(null)
+const turnstileToken = ref('')
+const siteKey = computed(() => String(useRuntimeConfig().public.turnstileSiteKey || ''))
 
-function onFoto(event: Event) {
+function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
-  foto.value = input.files?.[0] || null
+  fotos.value = Array.from(input.files || []).slice(0, 3)
 }
+
+function cargarTurnstile() {
+  if (!siteKey.value || !turnstileEl.value) return
+  const w = window as Window & {
+    turnstile?: { render: (el: HTMLElement, options: { sitekey: string; callback: (token: string) => void }) => void }
+  }
+  const render = () => {
+    if (!turnstileEl.value || !w.turnstile) return
+    turnstileEl.value.innerHTML = ''
+    w.turnstile.render(turnstileEl.value, {
+      sitekey: siteKey.value,
+      callback: (token: string) => {
+        turnstileToken.value = token
+      }
+    })
+  }
+  if (w.turnstile) {
+    render()
+    return
+  }
+  const existente = document.querySelector('script[data-turnstile]')
+  if (existente) {
+    existente.addEventListener('load', render)
+    return
+  }
+  const script = document.createElement('script')
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+  script.async = true
+  script.dataset.turnstile = 'true'
+  script.addEventListener('load', render)
+  document.head.appendChild(script)
+}
+
+onMounted(() => {
+  cargarTurnstile()
+})
 
 async function guardar() {
   mensaje.value = ''
@@ -118,9 +163,14 @@ async function guardar() {
     mensaje.value = 'Elige al menos un día de juego.'
     return
   }
-  if (!foto.value) {
+  if (fotos.value.length < 1 || fotos.value.length > 3) {
     errorGuardado.value = true
-    mensaje.value = 'La foto es obligatoria.'
+    mensaje.value = 'Elige entre 1 y 3 fotos.'
+    return
+  }
+  if (siteKey.value && !turnstileToken.value) {
+    errorGuardado.value = true
+    mensaje.value = 'Completa la verificación antes de registrar.'
     return
   }
 
@@ -136,12 +186,18 @@ async function guardar() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
-  body.set('foto', foto.value)
+  if (turnstileToken.value) body.set('cf-turnstile-response', turnstileToken.value)
 
   guardando.value = true
   try {
-    const lugar = await $fetch<{ id: string }>('/api', { method: 'POST', body })
-    await navigateTo(`/lugares/${lugar.id}`)
+    const creado = await $fetch<{ id: string; uploadToken: string }>('/api', { method: 'POST', body })
+    for (const foto of fotos.value) {
+      const extra = new FormData()
+      extra.set('foto', foto)
+      extra.set('uploadToken', creado.uploadToken)
+      await $fetch(`/api/lugares/${creado.id}/fotos`, { method: 'POST', body: extra })
+    }
+    quedoEnRevision.value = true
   } catch (err: unknown) {
     errorGuardado.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }

@@ -36,6 +36,9 @@ node_modules/
 .nitro
 .cache
 dist
+.wrangler
+.dev.vars
+.dev.vars.*
 
 # Uploaded venue photos
 public/uploads/*

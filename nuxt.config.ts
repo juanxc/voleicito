@@ -1,8 +1,27 @@
+const building = process.argv.includes('build')
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-24',
   css: ['~/assets/css/main.css', 'leaflet/dist/leaflet.css'],
   runtimeConfig: {
-    adminPassword: ''
+    adminPassword: '',
+    databaseUrl: '',
+    photosEndpoint: '',
+    photosAccessKeyId: '',
+    photosSecretAccessKey: '',
+    photosBucket: '',
+    photosRegion: 'us-east-2',
+    turnstileSecret: '',
+    public: {
+      turnstileSiteKey: ''
+    }
+  },
+  nitro: {
+    preset: building ? 'cloudflare_module' : undefined,
+    cloudflare: {
+      deployConfig: true,
+      nodeCompat: true
+    }
   },
   app: {
     head: {

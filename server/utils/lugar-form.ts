@@ -1,6 +1,3 @@
-import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { extname, join } from 'node:path'
 import {
   DIAS,
   NIVELES,
@@ -11,8 +8,9 @@ import {
   type Nivel,
   type Superficie
 } from '../../shared/lugar'
+import { validarFoto } from './imagen'
 
-type FormPart = { name?: string; data: Buffer; filename?: string; type?: string }
+export type FormPart = { name?: string; data: Buffer; filename?: string; type?: string }
 
 export type DatosLugarFormulario = {
   nombre: string
@@ -26,7 +24,8 @@ export type DatosLugarFormulario = {
   organiza: string
   tiktok: string
   mapsUrl: string
-  fotoNueva: string | null
+  turnstile: string
+  foto: FormPart | null
 }
 
 function field(parts: FormPart[], name: string) {
@@ -41,23 +40,16 @@ function asString(part?: { data: Buffer }) {
   return part ? part.data.toString('utf8').trim() : ''
 }
 
-async function guardarFoto(upload: FormPart) {
-  if (!upload.filename || upload.data.length === 0) {
+export function leerFoto(parts: FormPart[] | undefined, obligatoria: boolean) {
+  const upload = parts ? filePart(parts, 'foto') : undefined
+  if (upload?.filename && upload.data.length > 0) {
+    validarFoto(upload)
+    return upload
+  }
+  if (obligatoria) {
     throw createError({ statusCode: 400, statusMessage: 'La foto es obligatoria' })
   }
-  if (upload.data.length > 5_000_000) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto supera 5 MB' })
-  }
-  const allowed = ['image/jpeg', 'image/png', 'image/webp']
-  if (upload.type && !allowed.includes(upload.type)) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto debe ser JPG, PNG o WebP' })
-  }
-  const extension = extname(upload.filename).toLowerCase() || '.jpg'
-  const filename = `${randomUUID()}${extension}`
-  const uploadsDir = join(process.cwd(), 'public', 'uploads')
-  await mkdir(uploadsDir, { recursive: true })
-  await writeFile(join(uploadsDir, filename), upload.data)
-  return `/uploads/${filename}`
+  return null
 }
 
 export async function leerFormularioLugar(
@@ -97,14 +89,6 @@ export async function leerFormularioLugar(
     throw createError({ statusCode: 400, statusMessage: 'Nivel o superficie no válidos' })
   }
 
-  const upload = filePart(parts, 'foto')
-  let fotoNueva: string | null = null
-  if (upload?.filename && upload.data.length > 0) {
-    fotoNueva = await guardarFoto(upload)
-  } else if (opciones.fotoObligatoria) {
-    throw createError({ statusCode: 400, statusMessage: 'La foto es obligatoria' })
-  }
-
   return {
     nombre,
     direccion,
@@ -117,6 +101,7 @@ export async function leerFormularioLugar(
     organiza,
     tiktok,
     mapsUrl,
-    fotoNueva
+    turnstile: asString(field(parts, 'cf-turnstile-response')) || asString(field(parts, 'turnstile')),
+    foto: leerFoto(parts, opciones.fotoObligatoria)
   }
 }

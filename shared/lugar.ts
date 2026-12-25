@@ -14,12 +14,19 @@ export const SUPERFICIES = ['losa', 'playa', 'indoor'] as const
 export type Dia = (typeof DIAS)[number]
 export type Nivel = (typeof NIVELES)[number]
 export type Superficie = (typeof SUPERFICIES)[number]
+export type RevisionLugar = 'pendiente' | 'aprobada'
 
 export type ReporteLugar = {
   id: string
   motivo: string
   detalle: string
   creadoEn: string
+}
+
+export type FotoLugar = {
+  id: string
+  ficha: string
+  tarjeta: string
 }
 
 export type Lugar = {
@@ -33,12 +40,33 @@ export type Lugar = {
   nivel: Nivel
   superficie: Superficie
   foto: string
+  fotos: FotoLugar[]
   organiza: string
   tiktok: string
   mapsUrl: string
   lat: number | null
   lng: number | null
   reportes: ReporteLugar[]
+  revision: RevisionLugar
+  activa: boolean
+}
+
+export function fotosDe(lugar: Pick<Lugar, 'foto' | 'fotos'>): FotoLugar[] {
+  if (lugar.fotos?.length) return lugar.fotos
+  if (lugar.foto) return [{ id: 'legado', ficha: lugar.foto, tarjeta: lugar.foto }]
+  return []
+}
+
+export function fotoTarjeta(lugar: Pick<Lugar, 'foto' | 'fotos'>) {
+  return fotosDe(lugar)[0]?.tarjeta || ''
+}
+
+export function fotoFicha(lugar: Pick<Lugar, 'foto' | 'fotos'>, indice = 0) {
+  return fotosDe(lugar)[indice]?.ficha || ''
+}
+
+export function lugarPublico(lugar: Pick<Lugar, 'revision' | 'activa'>) {
+  return lugar.revision === 'aprobada' && lugar.activa
 }
 
 export function horarioTexto(lugar: Pick<Lugar, 'dias' | 'horaDesde' | 'horaHasta'>) {

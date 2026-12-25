@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { lugarPublico } from '../../../../shared/lugar'
 
 export default defineEventHandler(async (event) => {
   const id = getRouterParam(event, 'id')
@@ -13,9 +14,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Indica el motivo del reporte' })
   }
 
-  const lugares = await readLugares()
-  const lugar = lugares.find((item) => item.id === id)
-  if (!lugar) {
+  const lugar = await findLugar(id, event)
+  if (!lugar || !lugarPublico(lugar)) {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos ese lugar' })
   }
 
@@ -25,8 +25,7 @@ export default defineEventHandler(async (event) => {
     detalle,
     creadoEn: new Date().toISOString()
   }
-  lugar.reportes.push(reporte)
-  await writeLugares(lugares)
+  await agregarReporte(lugar.id, reporte)
   setResponseStatus(event, 201)
   return reporte
 })

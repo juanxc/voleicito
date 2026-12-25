@@ -1,3 +1,6 @@
-export default defineEventHandler(() => {
-  return { edicionAbierta: edicionConfigurada() }
+export default defineEventHandler((event) => {
+  return {
+    edicionAbierta: edicionConfigurada(),
+    sesionAbierta: edicionActiva(event)
+  }
 })

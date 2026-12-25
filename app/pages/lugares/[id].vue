@@ -3,10 +3,17 @@
     <p v-if="error" class="banner banner-error">No encontramos ese lugar o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
       <div class="detail-photo-wrap">
-        <img :src="lugar.foto" :alt="lugar.nombre" class="detail-photo" />
+        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" />
+        <div v-if="fotos.length > 1" class="photo-carousel">
+          <button type="button" class="btn btn-secondary" @click="moverFoto(-1)">Anterior</button>
+          <span>{{ indiceFoto + 1 }} de {{ fotos.length }}</span>
+          <button type="button" class="btn btn-secondary" @click="moverFoto(1)">Siguiente</button>
+        </div>
       </div>
       <div class="detail-body">
         <p class="eyebrow">{{ lugar.distrito }} · {{ superficieLabel }}</p>
+        <p v-if="lugar.revision === 'pendiente'" class="banner">Esta cancha está en revisión.</p>
+        <p v-else-if="!lugar.activa" class="banner">Esta cancha está inactiva.</p>
         <h1>{{ lugar.nombre }}</h1>
         <dl class="detail-list">
           <div>
@@ -125,10 +132,26 @@
           Cuenta de TikTok (opcional)
           <input v-model="form.tiktok" type="text" placeholder="@usuario o enlace" />
         </label>
+        <div class="form-field">
+          Fotos actuales
+          <ul class="photo-edit-list">
+            <li v-for="foto in fotos" :key="foto.id">
+              <img :src="foto.tarjeta" :alt="lugar.nombre" />
+              <button
+                type="button"
+                class="btn btn-secondary"
+                :disabled="fotos.length <= 1"
+                @click="quitarFoto(foto.id)"
+              >
+                Quitar
+              </button>
+            </li>
+          </ul>
+        </div>
         <label class="form-field">
-          Foto
-          <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" @change="onFoto" />
-          <span class="file-hint">{{ foto ? foto.name : 'Opcional. Si no eliges otra, se conserva la actual.' }}</span>
+          Agregar fotos
+          <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onFotos" />
+          <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
         </label>
 
         <p v-if="edicionMensaje" class="banner" :class="{ 'banner-error': edicionError }">{{ edicionMensaje }}</p>
@@ -138,7 +161,7 @@
       </form>
     </section>
 
-    <section v-if="lugar" class="report-panel">
+    <section v-if="lugar && lugarPublico(lugar)" class="report-panel">
       <button
         type="button"
         class="report-bar"
@@ -171,11 +194,11 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES, enlaceComoLlegar, enlaceTikTok, horarioTexto, type Lugar } from '../../../shared/lugar'
+import { DIAS, NIVELES, enlaceComoLlegar, enlaceTikTok, fotoFicha, fotosDe, horarioTexto, lugarPublico, type Lugar } from '../../../shared/lugar'
 
 const route = useRoute()
 const { data: lugar, error, refresh } = await useFetch<Lugar>(() => `/api/lugares/${route.params.id}`)
-const { data: estadoEdicion } = await useFetch<{ edicionAbierta: boolean }>('/api/admin/estado')
+const { data: estadoEdicion } = await useFetch<{ edicionAbierta: boolean; sesionAbierta: boolean }>('/api/admin/estado')
 
 const superficieLabel = computed(() => {
   if (!lugar.value) return ''
@@ -186,11 +209,14 @@ const superficieLabel = computed(() => {
 
 const tiktokUrl = computed(() => enlaceTikTok(lugar.value?.tiktok || ''))
 const edicionAbierta = computed(() => Boolean(estadoEdicion.value?.edicionAbierta))
+const fotos = computed(() => (lugar.value ? fotosDe(lugar.value) : []))
+const indiceFoto = ref(0)
+const fotoActual = computed(() => (lugar.value ? fotoFicha(lugar.value, indiceFoto.value) : ''))
 
 const claveVisible = ref(false)
 const clave = ref('')
 const claveMensaje = ref('')
-const edicionDesbloqueada = ref(false)
+const edicionDesbloqueada = ref(Boolean(estadoEdicion.value?.sesionAbierta))
 const form = reactive({
   nombre: '',
   direccion: '',
@@ -204,7 +230,7 @@ const form = reactive({
   tiktok: '',
   mapsUrl: ''
 })
-const foto = ref<File | null>(null)
+const fotosNuevas = ref<File[]>([])
 const guardando = ref(false)
 const edicionMensaje = ref('')
 const edicionError = ref(false)
@@ -214,6 +240,16 @@ const motivo = ref('datos-viejos')
 const detalle = ref('')
 const reporteMensaje = ref('')
 const reporteError = ref(false)
+
+watch(lugar, (actual) => {
+  if (actual && edicionDesbloqueada.value) llenarFormulario(actual)
+  if (indiceFoto.value >= fotosDe(actual || { foto: '', fotos: [] }).length) indiceFoto.value = 0
+})
+
+function moverFoto(paso: number) {
+  if (fotos.value.length < 2) return
+  indiceFoto.value = (indiceFoto.value + paso + fotos.value.length) % fotos.value.length
+}
 
 function llenarFormulario(actual: Lugar) {
   form.nombre = actual.nombre
@@ -229,9 +265,10 @@ function llenarFormulario(actual: Lugar) {
   form.mapsUrl = actual.mapsUrl
 }
 
-function onFoto(event: Event) {
+function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
-  foto.value = input.files?.[0] || null
+  const disponibles = Math.max(0, 3 - fotos.value.length)
+  fotosNuevas.value = Array.from(input.files || []).slice(0, disponibles)
 }
 
 async function desbloquearEdicion() {
@@ -247,6 +284,19 @@ async function desbloquearEdicion() {
     claveVisible.value = false
   } catch {
     claveMensaje.value = 'La contraseña no es correcta.'
+  }
+}
+
+async function quitarFoto(fotoId: string) {
+  edicionMensaje.value = ''
+  edicionError.value = false
+  try {
+    await $fetch(`/api/lugares/${route.params.id}/fotos/${fotoId}`, { method: 'DELETE' })
+    await refresh()
+  } catch (err: unknown) {
+    edicionError.value = true
+    const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
+    edicionMensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo quitar la foto.'
   }
 }
 
@@ -271,12 +321,16 @@ async function guardarEdicion() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
-  if (foto.value) body.set('foto', foto.value)
 
   guardando.value = true
   try {
     await $fetch(`/api/lugares/${route.params.id}`, { method: 'PUT', body })
-    foto.value = null
+    for (const foto of fotosNuevas.value) {
+      const extra = new FormData()
+      extra.set('foto', foto)
+      await $fetch(`/api/lugares/${route.params.id}/fotos`, { method: 'POST', body: extra })
+    }
+    fotosNuevas.value = []
     await refresh()
     if (lugar.value) llenarFormulario(lugar.value)
     edicionMensaje.value = 'Guardamos los cambios de este lugar.'
@@ -304,4 +358,6 @@ async function enviarReporte() {
     reporteMensaje.value = 'No se pudo enviar el reporte.'
   }
 }
+
+if (lugar.value && edicionDesbloqueada.value) llenarFormulario(lugar.value)
 </script>

@@ -298,6 +298,57 @@ textarea {
   object-position: center;
 }
 
+.photo-carousel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.7rem 0.8rem;
+  background: var(--card);
+}
+
+.photo-edit-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-edit-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.photo-edit-list img {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
+
+.admin-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+  padding: 1rem 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.admin-card h2 {
+  margin: 0.2rem 0;
+  font-size: 1.15rem;
+}
+
+.turnstile-box {
+  margin: 0.4rem 0 1rem;
+}
+
 .venue-body,
 .detail-body {
   padding: 1.15rem 1.25rem 1.3rem;

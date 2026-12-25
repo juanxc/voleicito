@@ -1,6 +1,6 @@
 <template>
   <NuxtLink :to="`/lugares/${lugar.id}`" class="venue-card">
-    <img :src="lugar.foto" :alt="lugar.nombre" />
+    <img :src="fotoTarjeta(lugar)" :alt="lugar.nombre" />
     <div class="venue-body">
       <p class="venue-kicker">{{ lugar.distrito }} · {{ superficieLabel }}</p>
       <h3>{{ lugar.nombre }}</h3>
@@ -12,7 +12,7 @@
 </template>
 
 <script setup lang="ts">
-import { horarioTexto, type Lugar } from '../../shared/lugar'
+import { fotoTarjeta, horarioTexto, type Lugar } from '../../shared/lugar'
 
 const props = defineProps<{ lugar: Lugar }>()
 const superficieLabel = computed(() => {

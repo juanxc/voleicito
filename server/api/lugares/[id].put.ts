@@ -6,13 +6,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Falta el lugar' })
   }
 
-  const lugares = await readLugares()
-  const index = lugares.findIndex((item) => item.id === id)
-  if (index === -1) {
+  const actual = await findLugar(id, event)
+  if (!actual) {
     throw createError({ statusCode: 404, statusMessage: 'No encontramos ese lugar' })
   }
 
-  const actual = lugares[index]
   const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
   const coords = await geocodeDireccion(datos.direccion, datos.distrito)
   const lugar = {
@@ -28,11 +26,9 @@ export default defineEventHandler(async (event) => {
     organiza: datos.organiza,
     tiktok: datos.tiktok,
     mapsUrl: datos.mapsUrl,
-    foto: datos.fotoNueva || actual.foto,
     lat: coords.lat,
     lng: coords.lng
   }
-  lugares[index] = lugar
-  await writeLugares(lugares)
-  return lugar
+  await guardarLugar(lugar)
+  return presentarLugar(lugar)
 })

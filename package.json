@@ -12,6 +12,8 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.0.2",
+    "aws4fetch": "^1.0.20",
     "leaflet": "^1.9.4",
     "nuxt": "4.7.1",
     "vue": "3.5.48"
@@ -20,6 +22,9 @@
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.23"
+    "@cloudflare/workers-types": "^4.20251224.0",
+    "@types/leaflet": "^1.9.23",
+    "sharp": "^0.34.5",
+    "wrangler": "^4.54.0"
   }
 }

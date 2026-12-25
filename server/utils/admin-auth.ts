@@ -32,12 +32,20 @@ export function abrirSesionEdicion(event: H3Event) {
   if (!secreto) {
     throw createError({ statusCode: 403, statusMessage: 'La edición está cerrada' })
   }
+  const protocolo = getRequestHeader(event, 'x-forwarded-proto') || getRequestURL(event).protocol
   setCookie(event, COOKIE, tokenEdicion(secreto), {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    secure: false
+    secure: protocolo === 'https' || protocolo === 'https:'
   })
+}
+
+export function edicionActiva(event: H3Event) {
+  const secreto = secretoAdmin()
+  if (!secreto) return false
+  const cookie = getCookie(event, COOKIE) || ''
+  return Boolean(cookie) && iguales(cookie, tokenEdicion(secreto))
 }
 
 export function exigirEdicion(event: H3Event) {

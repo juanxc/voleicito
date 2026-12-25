@@ -1,11 +1,10 @@
 import { randomUUID } from 'node:crypto'
-import type { Lugar } from '../../shared/lugar'
 
 export default defineEventHandler(async (event) => {
-  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: true })
+  const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: false })
+  await exigirTurnstile(event, datos.turnstile)
   const coords = await geocodeDireccion(datos.direccion, datos.distrito)
-  const lugares = await readLugares()
-  const lugar: Lugar = {
+  const lugar = {
     id: randomUUID(),
     nombre: datos.nombre,
     direccion: datos.direccion,
@@ -15,16 +14,23 @@ export default defineEventHandler(async (event) => {
     horaHasta: datos.horaHasta,
     nivel: datos.nivel,
     superficie: datos.superficie,
-    foto: datos.fotoNueva || '',
+    fotos: [],
     organiza: datos.organiza,
     tiktok: datos.tiktok,
     mapsUrl: datos.mapsUrl,
     lat: coords.lat,
     lng: coords.lng,
-    reportes: []
+    reportes: [],
+    revision: 'pendiente' as const,
+    activa: false,
+    uploadToken: randomUUID()
   }
-  lugares.push(lugar)
-  await writeLugares(lugares)
+  await guardarLugar(lugar)
   setResponseStatus(event, 201)
-  return lugar
+  return {
+    id: lugar.id,
+    revision: lugar.revision,
+    uploadToken: lugar.uploadToken,
+    mensaje: 'Tu cancha quedó en revisión.'
+  }
 })
