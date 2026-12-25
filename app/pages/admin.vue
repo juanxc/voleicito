@@ -128,8 +128,13 @@
           @click="abrirReporte(reporte.id)"
         >
           <span>
-            <strong>{{ reporte.nombre }}</strong>
-            <span class="reporte-resumen">{{ reporte.tipo }} · {{ reporte.leido ? 'Leído' : 'No leído' }}</span>
+            <span class="reporte-titulo">
+              <strong>{{ reporte.nombre }}</strong>
+              <span class="reporte-etiqueta" :class="reporte.leido ? 'reporte-etiqueta-leido' : 'reporte-etiqueta-noleido'">
+                {{ reporte.leido ? 'Leído' : 'No leído' }}
+              </span>
+            </span>
+            <span class="reporte-resumen">{{ reporte.tipo }}</span>
           </span>
           <span aria-hidden="true">{{ reporteAbierto === reporte.id ? '▴' : '▾' }}</span>
         </button>
@@ -186,7 +191,10 @@ const reportes = computed(() =>
     .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
 )
 const reportesVisibles = computed(() =>
-  reportes.value.filter((reporte) => pestanaReportes.value === 'atendidos' ? reporte.atendido : !reporte.atendido)
+  reportes.value
+    .filter((reporte) => pestanaReportes.value === 'atendidos' ? reporte.atendido : !reporte.atendido)
+    .slice()
+    .sort((a, b) => Number(a.leido) - Number(b.leido) || b.creadoEn.localeCompare(a.creadoEn))
 )
 
 async function cargar() {

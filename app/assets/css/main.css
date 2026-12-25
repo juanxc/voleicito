@@ -453,6 +453,32 @@ textarea {
   cursor: pointer;
 }
 
+.reporte-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.reporte-etiqueta {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.08rem 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.reporte-etiqueta-noleido {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.reporte-etiqueta-leido {
+  background: var(--chip);
+  color: var(--muted);
+}
+
 .reporte-resumen {
   display: block;
   margin-top: 0.15rem;
