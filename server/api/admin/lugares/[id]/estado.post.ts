@@ -2,13 +2,13 @@ export default defineEventHandler(async (event) => {
   exigirEdicion(event)
   const id = getRouterParam(event, 'id')
   if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Falta el lugar' })
+    throw createError({ statusCode: 400, statusMessage: 'Falta la cancha' })
   }
   const body = await readBody<{ accion?: string }>(event)
   const accion = body?.accion || ''
   const lugar = await findLugar(id, event)
   if (!lugar) {
-    throw createError({ statusCode: 404, statusMessage: 'No encontramos ese lugar' })
+    throw createError({ statusCode: 404, statusMessage: 'No encontramos esa cancha' })
   }
   if (accion === 'aprobar') {
     lugar.revision = 'aprobada'

@@ -1,9 +1,9 @@
 <template>
   <div class="page detail-page">
-    <p v-if="error" class="banner banner-error">No encontramos ese lugar o la API no respondió.</p>
+    <p v-if="error" class="banner banner-error">No encontramos esa cancha o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
       <div class="detail-photo-wrap">
-        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" />
+        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" width="1600" height="1200" />
         <div v-if="fotos.length > 1" class="photo-carousel">
           <button type="button" class="btn btn-secondary" @click="moverFoto(-1)">Anterior</button>
           <span>{{ indiceFoto + 1 }} de {{ fotos.length }}</span>
@@ -41,12 +41,25 @@
             </dd>
           </div>
         </dl>
-        <div class="detail-actions">
-          <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">Cómo llegar</a>
-          <a v-if="tiktokUrl" class="btn btn-secondary" :href="tiktokUrl" target="_blank" rel="noreferrer">Ver cuenta en TikTok</a>
+        <div v-if="tiktokUrl" class="detail-actions">
+          <a class="btn btn-secondary" :href="tiktokUrl" target="_blank" rel="noreferrer">Ver cuenta en TikTok</a>
         </div>
       </div>
     </article>
+
+    <section v-if="lugar" class="ubicacion-panel">
+      <div class="ubicacion-cabecera">
+        <h2><MapPin :size="20" aria-hidden="true" /> Ubicación</h2>
+        <a class="btn" :href="enlaceComoLlegar(lugar)" target="_blank" rel="noreferrer">
+          <Navigation :size="16" aria-hidden="true" />
+          Cómo llegar
+        </a>
+      </div>
+      <p class="ubicacion-direccion">{{ lugar.direccion }} · {{ lugar.distrito }}</p>
+      <ClientOnly v-if="lugar.lat != null && lugar.lng != null">
+        <MapaLugares :lugares="[lugar]" etiqueta="Mapa de la cancha" :zoom="16" />
+      </ClientOnly>
+    </section>
 
     <section v-if="lugar && lugarPublico(lugar)" class="report-panel">
       <button
@@ -55,18 +68,21 @@
         :aria-expanded="reporteAbierto"
         @click="reporteAbierto = !reporteAbierto"
       >
-        Reportar algo del lugar
+        Reportar algo de la cancha
         <span class="report-arrow" aria-hidden="true">▾</span>
       </button>
       <div v-if="reporteAbierto" class="report-box">
       <form @submit.prevent="enviarReporte">
         <label class="form-field">
           Motivo
-          <select v-model="motivo" required>
-            <option value="datos-viejos">Los datos están viejos</option>
-            <option value="datos-incorrectos">La dirección u horario no coinciden</option>
-            <option value="cerrado">El lugar está cerrado</option>
-          </select>
+          <CampoSelect
+            v-model="motivo"
+            :opciones="[
+              { value: 'datos-viejos', label: 'Los datos están viejos' },
+              { value: 'datos-incorrectos', label: 'La dirección u horario no coinciden' },
+              { value: 'cerrado', label: 'La cancha está cerrada' }
+            ]"
+          />
         </label>
         <label class="form-field">
           Detalle
@@ -81,6 +97,7 @@
 </template>
 
 <script setup lang="ts">
+import { MapPin, Navigation } from 'lucide-vue-next'
 import { enlaceComoLlegar, enlaceTikTok, fotoFicha, fotosDe, horarioTexto, lugarPublico, type Lugar } from '../../../shared/lugar'
 
 const route = useRoute()
@@ -122,7 +139,7 @@ async function enviarReporte() {
       body: { motivo: motivo.value, detalle: detalle.value }
     })
     detalle.value = ''
-    reporteMensaje.value = 'Gracias. Guardamos el reporte de este lugar.'
+    reporteMensaje.value = 'Gracias. Guardamos el reporte de esta cancha.'
   } catch {
     reporteError.value = true
     reporteMensaje.value = 'No se pudo enviar el reporte.'

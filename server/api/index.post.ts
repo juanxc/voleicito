@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto'
 
 export default defineEventHandler(async (event) => {
   const datos = await leerFormularioLugar(await readMultipartFormData(event), { fotoObligatoria: true })
+  if (await nombreYaUsado(datos.nombre, undefined, event)) {
+    throw createError({ statusCode: 409, statusMessage: 'Ya hay una cancha con ese nombre.' })
+  }
   await exigirTurnstile(event, datos.turnstile)
   const coords = await ubicacionParaGuardar(datos)
   const lugar = {
@@ -23,7 +26,8 @@ export default defineEventHandler(async (event) => {
     reportes: [],
     revision: 'pendiente' as const,
     activa: false,
-    uploadToken: randomUUID()
+    uploadToken: randomUUID(),
+    creadoEn: new Date().toISOString()
   }
   await guardarLugar(lugar)
   if (datos.foto) {

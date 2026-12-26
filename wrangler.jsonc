@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "voleicito",
   "compatibility_date": "2026-12-24",
+  "keep_vars": true,
   "observability": {
     "enabled": true
   },

@@ -3,7 +3,7 @@
     <p v-if="estado !== 'listo'" class="map-status">
       {{ estado === 'error' ? 'No se pudo mostrar el mapa.' : 'Cargando mapa…' }}
     </p>
-    <div ref="mapEl" class="venue-map" role="img" aria-label="Mapa de lugares"></div>
+    <div ref="mapEl" class="venue-map" role="img" :aria-label="etiqueta"></div>
   </div>
 </template>
 
@@ -11,11 +11,13 @@
 import type { Lugar } from '../../shared/lugar'
 import type { Map as LeafletMap, CircleMarker } from 'leaflet'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   lugares: Lugar[]
   userLat?: number | null
   userLng?: number | null
-}>()
+  etiqueta?: string
+  zoom?: number
+}>(), { etiqueta: 'Mapa de canchas', zoom: 14 })
 
 const mapEl = ref<HTMLElement | null>(null)
 const estado = ref<'cargando' | 'listo' | 'error'>('cargando')
@@ -72,7 +74,7 @@ async function renderMap() {
     }
 
     if (points.length === 1) {
-      map.setView(points[0], 14)
+      map.setView(points[0], props.zoom)
     } else if (points.length > 1) {
       map.fitBounds(points, { padding: [28, 28] })
     }

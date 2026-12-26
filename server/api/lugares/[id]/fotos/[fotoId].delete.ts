@@ -9,10 +9,10 @@ export default defineEventHandler(async (event) => {
   }
   const lugar = await findLugar(id, event)
   if (!lugar) {
-    throw createError({ statusCode: 404, statusMessage: 'No encontramos ese lugar' })
+    throw createError({ statusCode: 404, statusMessage: 'No encontramos esa cancha' })
   }
   if (lugar.fotos.length <= 1) {
-    throw createError({ statusCode: 400, statusMessage: 'El lugar necesita al menos una foto' })
+    throw createError({ statusCode: 400, statusMessage: 'La cancha necesita al menos una foto' })
   }
   const foto = lugar.fotos.find((item) => item.id === fotoId)
   if (!foto) {

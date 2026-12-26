@@ -44,6 +44,7 @@ export type LugarGuardado = {
   revision: RevisionLugar
   activa: boolean
   uploadToken: string | null
+  creadoEn?: string
 }
 
 type LugarAntiguo = Partial<LugarGuardado> & {
@@ -86,7 +87,19 @@ export function presentarLugar(lugar: LugarGuardado): Lugar {
     lng: lugar.lng,
     reportes: lugar.reportes,
     revision: lugar.revision,
-    activa: lugar.activa
+    activa: lugar.activa,
+    creadoEn: lugar.creadoEn || ''
+  }
+}
+
+function normalizarReporte(raw: Partial<ReporteLugar>): ReporteLugar {
+  return {
+    id: String(raw.id || ''),
+    motivo: String(raw.motivo || ''),
+    detalle: String(raw.detalle || ''),
+    creadoEn: String(raw.creadoEn || ''),
+    leido: Boolean(raw.leido),
+    atendido: Boolean(raw.atendido)
   }
 }
 
@@ -114,10 +127,11 @@ function normalizar(raw: LugarAntiguo): LugarGuardado {
       (raw.lat != null && raw.lng != null ? mapsUrlDesdeCoordenadas(raw.lat, raw.lng) : ''),
     lat: raw.lat ?? null,
     lng: raw.lng ?? null,
-    reportes: Array.isArray(raw.reportes) ? raw.reportes : [],
+    reportes: Array.isArray(raw.reportes) ? raw.reportes.map((reporte) => normalizarReporte(reporte)) : [],
     revision: raw.revision === 'pendiente' ? 'pendiente' : 'aprobada',
     activa: raw.activa !== false,
-    uploadToken: raw.uploadToken || null
+    uploadToken: raw.uploadToken || null,
+    creadoEn: String(raw.creadoEn || '')
   }
 }
 
@@ -210,18 +224,21 @@ function filaALugar(fila: Record<string, unknown>, reportes: ReporteLugar[]): Lu
     reportes,
     revision: fila.revision === 'pendiente' ? 'pendiente' : 'aprobada',
     activa: Boolean(fila.activa),
-    uploadToken: fila.upload_token ? String(fila.upload_token) : null
+    uploadToken: fila.upload_token ? String(fila.upload_token) : null,
+    creadoEn: fila.creado_en ? new Date(String(fila.creado_en)).toISOString() : ''
   }
 }
 
 async function reportesDe(lugarId: string) {
   const sql = sqlNeon()
-  const filas = await sql`SELECT id, motivo, detalle, creado_en FROM reportes WHERE lugar_id = ${lugarId} ORDER BY creado_en`
+  const filas = await sql`SELECT id, motivo, detalle, creado_en, leido, atendido FROM reportes WHERE lugar_id = ${lugarId} ORDER BY creado_en`
   return filas.map((fila) => ({
     id: String(fila.id),
     motivo: String(fila.motivo),
     detalle: String(fila.detalle || ''),
-    creadoEn: new Date(String(fila.creado_en)).toISOString()
+    creadoEn: new Date(String(fila.creado_en)).toISOString(),
+    leido: Boolean(fila.leido),
+    atendido: Boolean(fila.atendido)
   }))
 }
 
@@ -247,8 +264,38 @@ async function importarNeonSiVacio(event: H3Event | null) {
     await guardarLugar(lugar)
     for (const reporte of lugar.reportes) {
       await sql`
-        INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en)
-        VALUES (${reporte.id}, ${lugar.id}, ${reporte.motivo}, ${reporte.detalle}, ${reporte.creadoEn})
+        INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en, leido, atendido)
+        VALUES (${reporte.id}, ${lugar.id}, ${reporte.motivo}, ${reporte.detalle}, ${reporte.creadoEn}, ${Boolean(reporte.leido)}, ${Boolean(reporte.atendido)})
+      `
+    }
+  }
+}
+
+async function asegurarReportesLocales() {
+  if (!process.versions?.node) return
+  const origen = (await leerJson(archivoLocal)) || (await leerJson(archivoOrigen)) || []
+  if (!origen.length) return
+  await asegurarEsquema()
+  const sql = sqlNeon()
+  for (const item of origen) {
+    const lugarId = String(item.id || '')
+    if (!lugarId || !Array.isArray(item.reportes) || item.reportes.length === 0) continue
+    const existe = await sql`SELECT id FROM lugares WHERE id = ${lugarId}`
+    if (!existe.length) continue
+    for (const reporte of item.reportes) {
+      if (!reporte?.id || !reporte.motivo) continue
+      await sql`
+        INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en, leido, atendido)
+        VALUES (
+          ${reporte.id},
+          ${lugarId},
+          ${reporte.motivo},
+          ${reporte.detalle || ''},
+          ${reporte.creadoEn || new Date().toISOString()},
+          ${Boolean(reporte.leido)},
+          ${Boolean(reporte.atendido)}
+        )
+        ON CONFLICT (id) DO NOTHING
       `
     }
   }
@@ -257,6 +304,7 @@ async function importarNeonSiVacio(event: H3Event | null) {
 export async function readLugares(event?: H3Event): Promise<LugarGuardado[]> {
   if (usaNeon()) {
     await importarNeonSiVacio(event || null)
+    await asegurarReportesLocales()
     return await leerNeon()
   }
   if (!process.versions?.node) {
@@ -264,6 +312,16 @@ export async function readLugares(event?: H3Event): Promise<LugarGuardado[]> {
   }
   await asegurarLocal(event || null)
   return ((await leerJson(archivoLocal)) || []).map((item) => normalizar(item))
+}
+
+export function claveNombre(nombre: string) {
+  return nombre.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es')
+}
+
+export async function nombreYaUsado(nombre: string, exceptoId?: string, event?: H3Event) {
+  const clave = claveNombre(nombre)
+  const lugares = await readLugares(event)
+  return lugares.some((lugar) => lugar.id !== exceptoId && claveNombre(lugar.nombre) === clave)
 }
 
 export async function findLugar(id: string, event?: H3Event) {
@@ -322,12 +380,38 @@ export async function guardarLugar(lugar: LugarGuardado) {
   await escribirLocal(lugares)
 }
 
+export async function actualizarReporte(
+  reporteId: string,
+  cambios: { leido?: boolean; atendido?: boolean },
+  event?: H3Event
+) {
+  const lugares = await readLugares(event)
+  for (const lugar of lugares) {
+    const reporte = lugar.reportes.find((item) => item.id === reporteId)
+    if (!reporte) continue
+    if (cambios.leido !== undefined) reporte.leido = cambios.leido
+    if (cambios.atendido !== undefined) reporte.atendido = cambios.atendido
+    if (usaNeon()) {
+      const sql = sqlNeon()
+      await sql`
+        UPDATE reportes
+        SET leido = ${reporte.leido}, atendido = ${reporte.atendido}
+        WHERE id = ${reporteId}
+      `
+    } else {
+      await escribirLocal(lugares)
+    }
+    return reporte
+  }
+  return null
+}
+
 export async function agregarReporte(lugarId: string, reporte: ReporteLugar) {
   if (usaNeon()) {
     const sql = sqlNeon()
     await sql`
-      INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en)
-      VALUES (${reporte.id}, ${lugarId}, ${reporte.motivo}, ${reporte.detalle}, ${reporte.creadoEn})
+      INSERT INTO reportes (id, lugar_id, motivo, detalle, creado_en, leido, atendido)
+      VALUES (${reporte.id}, ${lugarId}, ${reporte.motivo}, ${reporte.detalle}, ${reporte.creadoEn}, ${Boolean(reporte.leido)}, ${Boolean(reporte.atendido)})
     `
     return
   }

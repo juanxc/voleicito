@@ -43,8 +43,12 @@ export async function asegurarEsquema() {
       lugar_id TEXT NOT NULL REFERENCES lugares(id) ON DELETE CASCADE,
       motivo TEXT NOT NULL,
       detalle TEXT NOT NULL DEFAULT '',
-      creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      leido BOOLEAN NOT NULL DEFAULT FALSE,
+      atendido BOOLEAN NOT NULL DEFAULT FALSE
     )
   `
+  await sql`ALTER TABLE reportes ADD COLUMN IF NOT EXISTS leido BOOLEAN NOT NULL DEFAULT FALSE`
+  await sql`ALTER TABLE reportes ADD COLUMN IF NOT EXISTS atendido BOOLEAN NOT NULL DEFAULT FALSE`
   esquemaListo = true
 }

@@ -1,9 +1,17 @@
 <template>
   <form class="register-form edit-form" @submit.prevent="guardarEdicion">
-    <h2>Editar lugar</h2>
+    <h2>Editar cancha</h2>
     <label class="form-field">
       Como se llama?
-      <input v-model="form.nombre" type="text" required placeholder="Lugar" />
+      <input
+        v-model="form.nombre"
+        type="text"
+        required
+        placeholder="Cancha"
+        @input="limpiarNombre"
+        @blur="revisarNombre(form.nombre)"
+      />
+      <p v-if="nombreOcupado" class="banner banner-error">Ya hay una cancha con ese nombre.</p>
     </label>
     <label class="form-field">
       Donde queda?
@@ -37,27 +45,21 @@
     <div class="time-row">
       <label>
         Desde
-        <input v-model="form.horaDesde" type="time" required />
+        <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" />
       </label>
       <label>
         Hasta
-        <input v-model="form.horaHasta" type="time" required />
+        <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" />
       </label>
     </div>
 
     <label class="form-field">
       Nivel
-      <select v-model="form.nivel" required>
-        <option v-for="nivel in NIVELES" :key="nivel" :value="nivel">{{ nivel }}</option>
-      </select>
+      <CampoSelect v-model="form.nivel" :opciones="NIVELES.map((nivel) => ({ value: nivel, label: nivel }))" />
     </label>
     <label class="form-field">
       Superficie
-      <select v-model="form.superficie" required>
-        <option value="losa">Losa</option>
-        <option value="playa">Playa</option>
-        <option value="indoor">Indoor</option>
-      </select>
+      <CampoSelect v-model="form.superficie" :opciones="OPCIONES_SUPERFICIE" />
     </label>
     <label class="form-field">
       Quién organiza? (opcional)
@@ -69,24 +71,57 @@
     </label>
     <div class="form-field">
       Fotos actuales
+      <span class="file-hint">La primera foto se ve en la tarjeta y abre la ficha. El orden se guarda con «Guardar cambios».</span>
       <ul class="photo-edit-list">
-        <li v-for="foto in fotos" :key="foto.id">
-          <img :src="foto.tarjeta" :alt="lugar.nombre" />
-          <button
-            type="button"
-            class="btn btn-secondary"
-            :disabled="fotos.length <= 1"
-            @click="quitarFoto(foto.id)"
-          >
-            Quitar
-          </button>
+        <li v-for="(foto, indice) in fotosOrdenadas" :key="foto.id">
+          <img :src="foto.tarjeta" :alt="`${lugar.nombre}, foto ${indice + 1}`" />
+          <span class="photo-orden">
+            <strong>{{ indice + 1 }}</strong>
+            <span v-if="indice === 0" class="photo-primera">Primera</span>
+          </span>
+          <span class="photo-acciones">
+            <button
+              v-if="indice > 0"
+              type="button"
+              class="btn btn-panel"
+              @click="ponerPrimera(foto.id)"
+            >
+              <Star :size="16" aria-hidden="true" /> Poner primera
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="indice === 0"
+              :aria-label="`Subir foto ${indice + 1}`"
+              @click="moverFoto(indice, -1)"
+            >
+              <ArrowUp :size="16" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="indice === fotosOrdenadas.length - 1"
+              :aria-label="`Bajar foto ${indice + 1}`"
+              @click="moverFoto(indice, 1)"
+            >
+              <ArrowDown :size="16" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="btn btn-panel btn-secondary"
+              :disabled="fotosOrdenadas.length <= 1"
+              @click="quitarFoto(foto.id)"
+            >
+              <X :size="16" aria-hidden="true" /> Quitar
+            </button>
+          </span>
         </li>
       </ul>
     </div>
     <label class="form-field">
       Agregar fotos
-      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple @change="onFotos" />
-      <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
+      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple @change="onFotos" />
+      <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
     </label>
 
     <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
@@ -100,7 +135,8 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES, fotosDe, type Lugar } from '../../shared/lugar'
+import { ArrowDown, ArrowUp, Star, X } from 'lucide-vue-next'
+import { DIAS, NIVELES, OPCIONES_SUPERFICIE, fotosDe, opcionesHora, type Lugar } from '../../shared/lugar'
 
 const props = defineProps<{ lugar: Lugar }>()
 const emit = defineEmits<{
@@ -127,12 +163,38 @@ const mensaje = ref('')
 const errorGuardado = ref(false)
 const lugarActual = ref(props.lugar)
 const { lat, lng, actualizarUbicacion, pausarLectura, reanudarLectura } = useUbicacionFormulario(form)
+const { nombreOcupado, revisarNombre, limpiarNombre } = useNombreCancha(() => props.lugar.id)
 
 const fotos = computed(() => fotosDe(lugarActual.value))
+const ordenFotos = ref<string[]>([])
+const fotosOrdenadas = computed(() => {
+  const porId = new Map(fotos.value.map((foto) => [foto.id, foto]))
+  const ordenadas = ordenFotos.value.map((fotoId) => porId.get(fotoId)).filter((foto) => foto !== undefined)
+  const resto = fotos.value.filter((foto) => !ordenFotos.value.includes(foto.id))
+  return [...ordenadas, ...resto]
+})
+
+watch(fotos, (actuales) => {
+  const ids = actuales.map((foto) => foto.id)
+  ordenFotos.value = [...ordenFotos.value.filter((fotoId) => ids.includes(fotoId)), ...ids.filter((fotoId) => !ordenFotos.value.includes(fotoId))]
+}, { immediate: true })
+
+function ponerPrimera(fotoId: string) {
+  ordenFotos.value = [fotoId, ...fotosOrdenadas.value.map((foto) => foto.id).filter((id) => id !== fotoId)]
+}
+
+function moverFoto(indice: number, paso: number) {
+  const ids = fotosOrdenadas.value.map((foto) => foto.id)
+  const destino = indice + paso
+  if (destino < 0 || destino >= ids.length) return
+  ;[ids[indice], ids[destino]] = [ids[destino], ids[indice]]
+  ordenFotos.value = ids
+}
 
 function llenarFormulario(actual: Lugar) {
   pausarLectura()
   form.nombre = actual.nombre
+  limpiarNombre()
   form.direccion = actual.direccion
   form.distrito = actual.distrito
   form.dias = [...actual.dias]
@@ -176,6 +238,11 @@ async function quitarFoto(fotoId: string) {
 async function guardarEdicion() {
   mensaje.value = ''
   errorGuardado.value = false
+  if (await revisarNombre(form.nombre)) {
+    errorGuardado.value = true
+    mensaje.value = 'Ya hay una cancha con ese nombre.'
+    return
+  }
   if (form.dias.length === 0) {
     errorGuardado.value = true
     mensaje.value = 'Elige al menos un día de juego.'
@@ -194,6 +261,9 @@ async function guardarEdicion() {
   body.set('organiza', form.organiza)
   body.set('tiktok', form.tiktok)
   body.set('mapsUrl', form.mapsUrl)
+  if ((lugarActual.value.fotos?.length || 0) > 1) {
+    body.set('ordenFotos', fotosOrdenadas.value.map((foto) => foto.id).join(','))
+  }
   if (lat.value != null && lng.value != null) {
     body.set('lat', String(lat.value))
     body.set('lng', String(lng.value))
@@ -210,7 +280,7 @@ async function guardarEdicion() {
     fotosNuevas.value = []
     lugarActual.value = actualizado
     llenarFormulario(actualizado)
-    mensaje.value = 'Guardamos los cambios de este lugar.'
+    mensaje.value = 'Guardamos los cambios de esta cancha.'
     emit('guardado', actualizado)
   } catch (err: unknown) {
     errorGuardado.value = true

@@ -1,9 +1,9 @@
 <template>
   <div class="page register-page">
     <header class="page-header">
-      <h1>Registro de Lugar</h1>
+      <h1>Registro de cancha</h1>
       <p class="lead">
-        Registra los datos del lugar donde se juega voley, indicar los datos
+        Registra los datos de la cancha donde se juega voley, indicar los datos
         exactos para evitar confusiones :).
       </p>
     </header>
@@ -13,7 +13,15 @@
     <form v-else class="register-form" @submit.prevent="guardar">
       <label class="form-field">
         Como se llama?
-        <input v-model="form.nombre" type="text" required placeholder="Lugar" />
+        <input
+          v-model="form.nombre"
+          type="text"
+          required
+          placeholder="Cancha"
+          @input="limpiarNombre"
+          @blur="revisarNombre(form.nombre)"
+        />
+        <p v-if="nombreOcupado" class="banner banner-error">Ya hay una cancha con ese nombre.</p>
       </label>
       <label class="form-field">
         Donde queda?
@@ -47,27 +55,21 @@
       <div class="time-row">
         <label>
           Desde
-          <input v-model="form.horaDesde" type="time" required />
+          <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" />
         </label>
         <label>
           Hasta
-          <input v-model="form.horaHasta" type="time" required />
+          <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" />
         </label>
       </div>
 
       <label class="form-field">
         Nivel
-        <select v-model="form.nivel" required>
-          <option v-for="nivel in NIVELES" :key="nivel" :value="nivel">{{ nivel }}</option>
-        </select>
+        <CampoSelect v-model="form.nivel" :opciones="NIVELES.map((nivel) => ({ value: nivel, label: nivel }))" />
       </label>
       <label class="form-field">
         Superficie
-        <select v-model="form.superficie" required>
-          <option value="losa">Losa</option>
-          <option value="playa">Playa</option>
-          <option value="indoor">Indoor</option>
-        </select>
+        <CampoSelect v-model="form.superficie" :opciones="OPCIONES_SUPERFICIE" />
       </label>
       <label class="form-field">
         Quién organiza? (opcional)
@@ -80,8 +82,8 @@
       </label>
       <label class="form-field">
         Fotos
-        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp" multiple required @change="onFotos" />
-        <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG o WebP, hasta 7 MB cada una.' }}</span>
+        <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple required @change="onFotos" />
+        <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
       </label>
 
       <div v-if="siteKey" ref="turnstileEl" class="turnstile-box"></div>
@@ -96,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES } from '../../shared/lugar'
+import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora } from '../../shared/lugar'
 
 const form = reactive({
   nombre: '',
@@ -120,6 +122,7 @@ const turnstileEl = ref<HTMLElement | null>(null)
 const turnstileToken = ref('')
 const siteKey = computed(() => String(useRuntimeConfig().public.turnstileSiteKey || ''))
 const { lat, lng } = useUbicacionFormulario(form)
+const { nombreOcupado, revisarNombre, limpiarNombre } = useNombreCancha()
 
 function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
@@ -165,6 +168,11 @@ onMounted(() => {
 async function guardar() {
   mensaje.value = ''
   errorGuardado.value = false
+  if (await revisarNombre(form.nombre)) {
+    errorGuardado.value = true
+    mensaje.value = 'Ya hay una cancha con ese nombre.'
+    return
+  }
   if (form.dias.length === 0) {
     errorGuardado.value = true
     mensaje.value = 'Elige al menos un día de juego.'
@@ -213,7 +221,7 @@ async function guardar() {
   } catch (err: unknown) {
     errorGuardado.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
-    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo guardar el lugar. Revisa los datos e intenta otra vez.'
+    mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo guardar la cancha. Revisa los datos e intenta otra vez.'
   } finally {
     guardando.value = false
   }
