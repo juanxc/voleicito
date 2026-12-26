@@ -27,7 +27,7 @@ export async function guardarObjeto(clave: string, datos: Uint8Array, tipo = 'im
   if (fotosRemotasConfiguradas()) {
     const respuesta = await clienteFotos().fetch(urlObjeto(clave), {
       method: 'PUT',
-      body: datos,
+      body: new Uint8Array(datos),
       headers: { 'Content-Type': tipo }
     })
     if (!respuesta.ok) {

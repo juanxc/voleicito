@@ -73,7 +73,7 @@ async function renderMap() {
       points.push([props.userLat, props.userLng])
     }
 
-    if (points.length === 1) {
+    if (points.length === 1 && points[0]) {
       map.setView(points[0], props.zoom)
     } else if (points.length > 1) {
       map.fitBounds(points, { padding: [28, 28] })

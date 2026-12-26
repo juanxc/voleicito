@@ -16,7 +16,8 @@ export async function exigirTurnstile(event: H3Event, token: string) {
   cuerpo.set('secret', secreto)
   cuerpo.set('response', token)
   const ip = getRequestHeader(event, 'cf-connecting-ip') || getRequestHeader(event, 'x-forwarded-for')
-  if (ip) cuerpo.set('remoteip', ip.split(',')[0].trim())
+  const ipCliente = ip?.split(',')[0]?.trim()
+  if (ipCliente) cuerpo.set('remoteip', ipCliente)
   const respuesta = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
     method: 'POST',
     body: cuerpo

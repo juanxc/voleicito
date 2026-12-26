@@ -106,6 +106,7 @@ const ordenCercania = computed(() => userLat.value != null && userLng.value != n
 
 function minutos(value: string) {
   const [h, m] = value.split(':').map(Number)
+  if (h === undefined || m === undefined) return NaN
   return h * 60 + m
 }
 

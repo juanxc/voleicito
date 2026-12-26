@@ -129,7 +129,8 @@ export function coordenadasValidas(lat: number, lng: number) {
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180
 }
 
-function parCoordenadas(latTexto: string, lngTexto: string) {
+function parCoordenadas(latTexto: string | undefined, lngTexto: string | undefined) {
+  if (latTexto === undefined || lngTexto === undefined) return null
   const lat = Number(latTexto)
   const lng = Number(lngTexto)
   return coordenadasValidas(lat, lng) ? { lat, lng } : null

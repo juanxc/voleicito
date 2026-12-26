@@ -178,7 +178,8 @@ async function guardar() {
     mensaje.value = 'Elige al menos un día de juego.'
     return
   }
-  if (fotos.value.length < 1 || fotos.value.length > 3) {
+  const [principal, ...adicionales] = fotos.value
+  if (!principal || fotos.value.length > 3) {
     errorGuardado.value = true
     mensaje.value = 'Elige entre 1 y 3 fotos.'
     return
@@ -205,13 +206,13 @@ async function guardar() {
     body.set('lat', String(lat.value))
     body.set('lng', String(lng.value))
   }
-  body.set('foto', fotos.value[0])
+  body.set('foto', principal)
   if (turnstileToken.value) body.set('cf-turnstile-response', turnstileToken.value)
 
   guardando.value = true
   try {
     const creado = await $fetch<{ id: string; uploadToken: string }>('/api', { method: 'POST', body })
-    for (const foto of fotos.value.slice(1)) {
+    for (const foto of adicionales) {
       const extra = new FormData()
       extra.set('foto', foto)
       extra.set('uploadToken', creado.uploadToken)

@@ -186,8 +186,11 @@ function ponerPrimera(fotoId: string) {
 function moverFoto(indice: number, paso: number) {
   const ids = fotosOrdenadas.value.map((foto) => foto.id)
   const destino = indice + paso
-  if (destino < 0 || destino >= ids.length) return
-  ;[ids[indice], ids[destino]] = [ids[destino], ids[indice]]
+  const idOrigen = ids[indice]
+  const idDestino = ids[destino]
+  if (idOrigen === undefined || idDestino === undefined) return
+  ids[indice] = idDestino
+  ids[destino] = idOrigen
   ordenFotos.value = ids
 }
 

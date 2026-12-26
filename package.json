@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
+    "typecheck": "nuxt typecheck --checker vue-tsc",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
@@ -26,6 +27,8 @@
     "@cloudflare/workers-types": "^4.20251224.0",
     "@types/leaflet": "^1.9.23",
     "sharp": "^0.35.5",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.4",
     "wrangler": "^4.54.0"
   }
 }
