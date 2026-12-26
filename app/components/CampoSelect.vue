@@ -53,6 +53,8 @@ const props = withDefaults(defineProps<{
   modelValue: string
   opciones: OpcionCampo[]
   placeholder?: string
+  valorInicial?: string
+  centrarAlAbrir?: boolean
 }>(), { placeholder: 'Elegir' })
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
 
@@ -66,7 +68,8 @@ const activo = ref(0)
 const seleccionada = computed(() => props.opciones.find((opcion) => opcion.value === props.modelValue))
 
 function indiceActual() {
-  const indice = props.opciones.findIndex((opcion) => opcion.value === props.modelValue)
+  const valor = props.modelValue || props.valorInicial || ''
+  const indice = props.opciones.findIndex((opcion) => opcion.value === valor)
   return indice === -1 ? 0 : indice
 }
 
@@ -75,7 +78,7 @@ async function abrir() {
   abierto.value = true
   await nextTick()
   lista.value?.focus()
-  mostrarActiva()
+  mostrarActiva(props.centrarAlAbrir)
 }
 
 function cerrar(enfocar = true) {
@@ -93,9 +96,9 @@ function elegir(value: string) {
   cerrar()
 }
 
-function mostrarActiva() {
+function mostrarActiva(centrar = false) {
   void nextTick(() => {
-    lista.value?.querySelector<HTMLElement>(`#${CSS.escape(`${idLista}-${activo.value}`)}`)?.scrollIntoView({ block: 'nearest' })
+    lista.value?.querySelector<HTMLElement>(`#${CSS.escape(`${idLista}-${activo.value}`)}`)?.scrollIntoView({ block: centrar ? 'center' : 'nearest' })
   })
 }
 

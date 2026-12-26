@@ -17,6 +17,18 @@ export const OPCIONES_SUPERFICIE = [
   { value: 'indoor', label: 'Indoor' }
 ]
 
+export function formatearHora(hora: string) : string {
+  const [horas, minutos] = hora.split(':')
+
+  if(!horas || !minutos) return ''
+
+  const hora24 = Number(horas)
+  const periodo = hora24 >= 12 ? 'PM' : 'AM'
+  const hora12 = hora24 % 12 || 12
+
+  return `${hora12}:${minutos} ${periodo}`
+}
+
 export function opcionesHora(actual = '') {
   const horas: string[] = []
   for (let minutos = 0; minutos < 24 * 60; minutos += 30) {
@@ -26,7 +38,7 @@ export function opcionesHora(actual = '') {
     horas.push(actual)
     horas.sort()
   }
-  return horas.map((hora) => ({ value: hora, label: hora }))
+  return horas.map((hora) => ({ value: hora, label: formatearHora(hora) }))
 }
 
 export type Dia = (typeof DIAS)[number]

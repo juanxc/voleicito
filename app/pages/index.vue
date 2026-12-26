@@ -18,7 +18,7 @@
         </label>
         <label>
           Hora
-          <CampoSelect v-model="borrador.hora" :opciones="opcionesHoraFiltro" />
+          <CampoSelect v-model="borrador.hora" :opciones="opcionesHoraFiltro" valor-inicial="17:00" centrar-al-abrir />
         </label>
         <label>
           Nivel

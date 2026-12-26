@@ -55,11 +55,11 @@
       <div class="time-row">
         <label>
           Desde
-          <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" />
+          <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" centrar-al-abrir />
         </label>
         <label>
           Hasta
-          <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" />
+          <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" centrar-al-abrir />
         </label>
       </div>
 
@@ -105,8 +105,8 @@ const form = reactive({
   direccion: '',
   distrito: '',
   dias: [] as string[],
-  horaDesde: '18:00',
-  horaHasta: '21:00',
+  horaDesde: '17:00',
+  horaHasta: '22:00',
   nivel: 'Barrio',
   superficie: 'losa',
   organiza: '',

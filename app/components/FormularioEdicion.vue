@@ -45,11 +45,11 @@
     <div class="time-row">
       <label>
         Desde
-        <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" />
+        <CampoSelect v-model="form.horaDesde" :opciones="opcionesHora(form.horaDesde)" centrar-al-abrir />
       </label>
       <label>
         Hasta
-        <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" />
+        <CampoSelect v-model="form.horaHasta" :opciones="opcionesHora(form.horaHasta)" centrar-al-abrir />
       </label>
     </div>
 
