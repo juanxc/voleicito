@@ -58,15 +58,17 @@ const archivoOrigen = join(process.cwd(), '.data', 'lugares.json')
 let colaLocal = Promise.resolve()
 let importacionLocal: Promise<void> | null = null
 
-function urlFoto(fotoId: string, variante: 'ficha' | 'tarjeta') {
+function urlFoto({ id: fotoId, legado }: FotoGuardada, variante: 'ficha' | 'tarjeta') {
+  if (legado === '/canchas/lospinos.jpg') return '/canchas/lospinos-' + variante + '.webp'
+  if (legado) return legado
   return `/fotos/${fotoId}/${variante}`
 }
 
 export function presentarLugar(lugar: LugarGuardado): Lugar {
   const fotos: FotoLugar[] = lugar.fotos.map((foto) => ({
     id: foto.id,
-    ficha: foto.legado || urlFoto(foto.id, 'ficha'),
-    tarjeta: foto.legado || urlFoto(foto.id, 'tarjeta')
+    ficha: urlFoto(foto, 'ficha'),
+    tarjeta: urlFoto(foto, 'tarjeta')
   }))
   return {
     id: lugar.id,
@@ -330,6 +332,21 @@ export async function findLugar(id: string, event?: H3Event) {
 }
 
 export async function findFoto(fotoId: string, event?: H3Event) {
+  // Las fotos no necesitan traer las demás canchas ni consultar sus reportes.
+  if (usaNeon()) {
+    await asegurarEsquema()
+    const sql = sqlNeon()
+    const filas = await sql`
+      SELECT revision, activa, f AS foto FROM lugares
+      CROSS JOIN LATERAL jsonb_array_elements(fotos) AS f
+      WHERE f->>'id' = ${fotoId} LIMIT 1`
+    const fila = filas[0]
+    if (!fila) return null
+    return {
+      lugar: { revision: fila.revision as RevisionLugar, activa: Boolean(fila.activa) },
+      foto: fila.foto as FotoGuardada
+    }
+  }
   const lugares = await readLugares(event)
   for (const lugar of lugares) {
     const foto = lugar.fotos.find((item) => item.id === fotoId)

@@ -8,11 +8,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Lugar } from '../../shared/lugar'
+import { estadoCancha, type CheckinPublico } from '../../shared/checkin'
+import { lugarPublico, type Lugar } from '../../shared/lugar'
 import type { Map as LeafletMap, CircleMarker } from 'leaflet'
 
 const props = withDefaults(defineProps<{
   lugares: Lugar[]
+  activos: Map<string, CheckinPublico>
+  semana: number
   userLat?: number | null
   userLng?: number | null
   etiqueta?: string
@@ -23,6 +26,24 @@ const mapEl = ref<HTMLElement | null>(null)
 const estado = ref<'cargando' | 'listo' | 'error'>('cargando')
 let map: LeafletMap | null = null
 let markers: CircleMarker[] = []
+const canchas = new Map<CircleMarker, Lugar>()
+function actualizarEstados() {
+  for (const [marker, lugar] of canchas) {
+    const estado = lugarPublico(lugar)
+      ? estadoCancha(lugar, props.semana, props.activos.get(lugar.id))
+      : { tipo: 'fuera', texto: 'Sin publicar', detalle: '' }
+    const color = { jugando: '#8e3a6b', horario: '#4a2744', pronto: '#b45309', hoy: '#205392', fuera: '#665d68' }[estado.tipo]
+    marker.setStyle({ color, fillColor: color })
+    const popup = document.createElement('div')
+    const nombre = document.createElement('strong')
+    nombre.textContent = lugar.nombre
+    popup.append(nombre, document.createElement('br'), lugar.direccion, document.createElement('br'),
+      [estado.texto, estado.detalle].filter(Boolean).join(' · '))
+    if (marker.getPopup()) marker.setPopupContent(popup)
+    else marker.bindPopup(popup)
+  }
+}
+watch(() => [props.activos, props.semana], actualizarEstados)
 let rendering = false
 let pending = false
 
@@ -46,6 +67,7 @@ async function renderMap() {
 
     markers.forEach((marker) => marker.remove())
     markers = []
+    canchas.clear()
 
     const points: Array<[number, number]> = []
     for (const lugar of props.lugares) {
@@ -56,11 +78,12 @@ async function renderMap() {
         fillColor: '#8e3a6b',
         fillOpacity: 0.85
       }).addTo(map)
-      marker.bindPopup(`<strong>${lugar.nombre}</strong><br>${lugar.direccion}`)
+      canchas.set(marker, lugar)
       markers.push(marker)
       points.push([lugar.lat, lugar.lng])
     }
 
+    actualizarEstados()
     if (props.userLat != null && props.userLng != null) {
       const me = L.circleMarker([props.userLat, props.userLng], {
         radius: 8,

@@ -3,7 +3,23 @@
     <p v-if="error" class="banner banner-error">No encontramos esa cancha o la API no respondió.</p>
     <article v-else-if="lugar" class="detail-card">
       <div class="detail-photo-wrap">
-        <img :src="fotoActual" :alt="lugar.nombre" class="detail-photo" width="1600" height="1200" />
+        <div ref="marco" class="detail-frame" :aria-busy="!listas.has(fotoActual) && !fallidas.has(fotoActual)">
+          <template v-for="(foto, i) in fotos" :key="foto.id">
+            <img
+              v-if="i === indiceFoto || precargar || listas.has(foto.ficha)"
+              v-show="i === indiceFoto"
+              :src="foto.ficha"
+              :alt="lugar.nombre"
+              class="detail-photo"
+              :fetchpriority="i === indiceFoto ? 'high' : 'low'"
+              decoding="async" width="1600" height="1200"
+              @load="cargada(foto.ficha)"
+              @error="fallidas.add(foto.ficha)"
+            />
+          </template>
+          <span v-if="fallidas.has(fotoActual)" class="foto-aviso" role="status">No se pudo cargar la foto.</span>
+          <span v-else-if="fotoActual && !listas.has(fotoActual)" class="foto-aviso" role="status">Cargando foto…</span>
+        </div>
         <div v-if="fotos.length > 1" class="photo-carousel">
           <button type="button" class="btn btn-secondary" @click="moverFoto(-1)">Anterior</button>
           <span>{{ indiceFoto + 1 }} de {{ fotos.length }}</span>
@@ -13,6 +29,14 @@
       <div class="detail-body">
         <p class="eyebrow">{{ lugar.distrito }} · {{ superficieLabel }}</p>
         <h1>{{ lugar.nombre }}</h1>
+        <template v-if="lugarPublico(lugar)">
+          <div class="actividad-ficha">
+            <EstadoCancha :lugar="lugar" :semana="semana" :activo="activo" />
+            <FotoCheckin v-if="activo?.fotoId" :key="activo.fotoId" :foto-id="activo.fotoId" :nombre="lugar.nombre" />
+          </div>
+          <p v-if="errorActividad" class="status-line">No se pudieron consultar los check-ins.</p>
+          <NuevoCheckin v-else-if="!activo" :key="lugar.id" :lugar="lugar" />
+        </template>
         <dl class="detail-list">
           <div>
             <dt>Dirección</dt>
@@ -57,7 +81,7 @@
       </div>
       <p class="ubicacion-direccion">{{ lugar.direccion }} · {{ lugar.distrito }}</p>
       <ClientOnly v-if="lugar.lat != null && lugar.lng != null">
-        <MapaLugares :lugares="[lugar]" etiqueta="Mapa de la cancha" :zoom="16" />
+        <MapaLugares :lugares="[lugar]" :semana="semana" :activos="activos" etiqueta="Mapa de la cancha" :zoom="16" />
       </ClientOnly>
     </section>
 
@@ -100,8 +124,21 @@
 import { MapPin, Navigation } from 'lucide-vue-next'
 import { enlaceComoLlegar, enlaceTikTok, fotoFicha, fotosDe, horarioTexto, lugarPublico, type Lugar } from '../../../shared/lugar'
 
+const { semana, activos, errorActividad } = useActividad()
 const route = useRoute()
 const { data: lugar, error } = await useFetch<Lugar>(() => `/api/lugares/${route.params.id}`)
+
+const activo = computed(() => lugar.value ? activos.value.get(lugar.value.id) : undefined)
+const marco = ref<HTMLElement>()
+const listas = reactive(new Set<string>())
+const fallidas = reactive(new Set<string>())
+const precargar = ref(false)
+
+function cargada(url: string) {
+  listas.add(url)
+  const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+  if (!conexion?.saveData) precargar.value = true
+}
 
 const superficieLabel = computed(() => {
   if (!lugar.value) return ''
@@ -115,14 +152,25 @@ const fotos = computed(() => (lugar.value ? fotosDe(lugar.value) : []))
 const indiceFoto = ref(0)
 const fotoActual = computed(() => (lugar.value ? fotoFicha(lugar.value, indiceFoto.value) : ''))
 
+// La primera foto puede haber terminado de cargar antes de hidratar la página.
+onMounted(() => {
+  const img = marco.value?.querySelector('img')
+  if (!img?.complete) return
+  if (img.naturalWidth) cargada(fotoActual.value)
+  else fallidas.add(fotoActual.value)
+})
+
 const reporteAbierto = ref(false)
 const motivo = ref('datos-viejos')
 const detalle = ref('')
 const reporteMensaje = ref('')
 const reporteError = ref(false)
 
-watch(lugar, (actual) => {
-  if (indiceFoto.value >= fotosDe(actual || { foto: '', fotos: [] }).length) indiceFoto.value = 0
+watch(() => lugar.value?.id, () => {
+  indiceFoto.value = 0
+  precargar.value = false
+  listas.clear()
+  fallidas.clear()
 })
 
 function moverFoto(paso: number) {

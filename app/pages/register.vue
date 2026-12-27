@@ -42,15 +42,7 @@
         </ClientOnly>
       </div>
 
-      <fieldset class="form-field">
-        <legend>Qué días se juega?</legend>
-        <div class="day-grid">
-          <label v-for="dia in DIAS" :key="dia" class="check-pill">
-            <input v-model="form.dias" type="checkbox" :value="dia" />
-            {{ dia }}
-          </label>
-        </div>
-      </fieldset>
+      <DiasJuego v-model="form.dias" />
 
       <div class="time-row">
         <label>
@@ -86,7 +78,7 @@
         <span class="file-hint">{{ fotos.length ? `${fotos.length} foto${fotos.length === 1 ? '' : 's'}` : 'De 1 a 3 fotos. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
       </label>
 
-      <div v-if="siteKey" ref="turnstileEl" class="turnstile-box"></div>
+      <div v-if="siteKey"><Verificacion :key="intento" v-model="turnstileToken" /></div>
       <p v-else class="file-hint">Turnstile se activa cuando esté la clave del sitio.</p>
 
       <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorGuardado }">{{ mensaje }}</p>
@@ -98,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora } from '../../shared/lugar'
+import { NIVELES, OPCIONES_SUPERFICIE, opcionesHora } from '../../shared/lugar'
 
 const form = reactive({
   nombre: '',
@@ -118,7 +110,7 @@ const guardando = ref(false)
 const mensaje = ref('')
 const errorGuardado = ref(false)
 const quedoEnRevision = ref(false)
-const turnstileEl = ref<HTMLElement | null>(null)
+const intento = ref(0)
 const turnstileToken = ref('')
 const siteKey = computed(() => String(useRuntimeConfig().public.turnstileSiteKey || ''))
 const { lat, lng } = useUbicacionFormulario(form)
@@ -128,42 +120,6 @@ function onFotos(event: Event) {
   const input = event.target as HTMLInputElement
   fotos.value = Array.from(input.files || []).slice(0, 3)
 }
-
-function cargarTurnstile() {
-  if (!siteKey.value || !turnstileEl.value) return
-  const w = window as Window & {
-    turnstile?: { render: (el: HTMLElement, options: { sitekey: string; callback: (token: string) => void }) => void }
-  }
-  const render = () => {
-    if (!turnstileEl.value || !w.turnstile) return
-    turnstileEl.value.innerHTML = ''
-    w.turnstile.render(turnstileEl.value, {
-      sitekey: siteKey.value,
-      callback: (token: string) => {
-        turnstileToken.value = token
-      }
-    })
-  }
-  if (w.turnstile) {
-    render()
-    return
-  }
-  const existente = document.querySelector('script[data-turnstile]')
-  if (existente) {
-    existente.addEventListener('load', render)
-    return
-  }
-  const script = document.createElement('script')
-  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
-  script.async = true
-  script.dataset.turnstile = 'true'
-  script.addEventListener('load', render)
-  document.head.appendChild(script)
-}
-
-onMounted(() => {
-  cargarTurnstile()
-})
 
 async function guardar() {
   mensaje.value = ''
@@ -221,6 +177,8 @@ async function guardar() {
     quedoEnRevision.value = true
   } catch (err: unknown) {
     errorGuardado.value = true
+    turnstileToken.value = ''
+    intento.value++
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
     mensaje.value = fetchError.data?.statusMessage || fetchError.statusMessage || 'No se pudo guardar la cancha. Revisa los datos e intenta otra vez.'
   } finally {

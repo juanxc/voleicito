@@ -10,8 +10,8 @@ const execFileAsync = promisify(execFile)
 export const FOTO_MAX_BYTES = 7_000_000
 export const ANCHO_FICHA = 1600
 export const ALTO_FICHA = 1200
-export const ANCHO_TARJETA = 1200
-export const ALTO_TARJETA = 900
+export const ANCHO_TARJETA = 640
+export const ALTO_TARJETA = 480
 
 const TIPOS = new Set([
   'image/jpeg',
@@ -83,16 +83,16 @@ function bindingImagenes(event: H3Event) {
   return env?.IMAGES
 }
 
-async function webpConImages(images: ImagesBinding, data: Uint8Array, ancho: number, alto: number) {
+async function webpConImages(images: ImagesBinding, data: Uint8Array, ancho: number, alto: number, calidad = 80) {
   const resultado = await images
     .input(data)
     .transform({ width: ancho, height: alto, fit: 'cover', gravity: 'center' })
-    .output({ format: 'image/webp', quality: 80 })
+    .output({ format: 'image/webp', quality: calidad })
   const respuesta = resultado.response()
   return new Uint8Array(await respuesta.arrayBuffer())
 }
 
-async function webpLocal(data: Uint8Array, ancho: number, alto: number) {
+async function webpLocal(data: Uint8Array, ancho: number, alto: number, calidad = 80) {
   const cargar = new Function('return import("sharp")') as () => Promise<typeof import('sharp')>
   const sharp = (await cargar()).default
   return new Uint8Array(
@@ -104,25 +104,27 @@ async function webpLocal(data: Uint8Array, ancho: number, alto: number) {
         fit: 'cover',
         position: 'centre'
       })
-      .webp({ quality: 80 })
+      .webp({ quality: calidad })
       .toBuffer()
   )
 }
 
-export async function convertirFoto(event: H3Event, data: Buffer | Uint8Array) {
+export async function convertirFoto(event: H3Event, data: Buffer | Uint8Array, uso: 'cancha' | 'checkin' = 'cancha') {
+  const ficha: [number, number] = uso === 'checkin' ? [1280, 960] : [ANCHO_FICHA, ALTO_FICHA]
+  const tarjeta: [number, number] = uso === 'checkin' ? [160, 120] : [ANCHO_TARJETA, ALTO_TARJETA]
   const bytes = bytesDe(data)
   const images = bindingImagenes(event)
   if (images) {
     return {
-      ficha: await webpConImages(images, bytes, ANCHO_FICHA, ALTO_FICHA),
-      tarjeta: await webpConImages(images, bytes, ANCHO_TARJETA, ALTO_TARJETA)
+      ficha: await webpConImages(images, bytes, ...ficha),
+      tarjeta: await webpConImages(images, bytes, ...tarjeta, 75)
     }
   }
   if (process.versions?.node) {
     const fuente = esHeic(bytes) ? await jpegDesdeHeic(bytes) : bytes
     return {
-      ficha: await webpLocal(fuente, ANCHO_FICHA, ALTO_FICHA),
-      tarjeta: await webpLocal(fuente, ANCHO_TARJETA, ALTO_TARJETA)
+      ficha: await webpLocal(fuente, ...ficha),
+      tarjeta: await webpLocal(fuente, ...tarjeta, 75)
     }
   }
   throw createError({

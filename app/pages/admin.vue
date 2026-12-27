@@ -1,12 +1,20 @@
 <template>
   <div class="page">
     <header class="page-header">
-      <h1>{{ sesionAbierta ? 'Panel' : 'Ingresar' }}</h1>
-      <p class="lead">
-        {{ sesionAbierta
-          ? 'Aprueba una cancha nueva, inactívala, vuelve a activarla, edita sus datos o revisa los reportes.'
-          : 'Ingresa la contraseña de administración para revisar las canchas.' }}
-      </p>
+      <div class="panel-cabecera titulo-admin">
+        <h1>{{ sesionAbierta ? 'Panel' : 'Acceso de administrador' }}</h1>
+        <button
+          v-if="sesionAbierta"
+          type="button"
+          class="btn btn-panel btn-secondary"
+          :disabled="cerrandoSesion"
+          @click="cerrarSesion"
+        >
+          <LogOut :size="16" aria-hidden="true" />
+          {{ cerrandoSesion ? 'Cerrando…' : 'Cerrar sesión' }}
+        </button>
+      </div>
+      <p v-if="!sesionAbierta" class="lead">Ingresa tu contraseña para gestionar las canchas.</p>
     </header>
 
     <p v-if="!edicionAbierta" class="banner">El acceso está cerrado porque falta la contraseña de administración.</p>
@@ -21,6 +29,7 @@
     </form>
 
     <section v-else class="admin-panel">
+      <PanelCheckins :lugares="lugares" />
       <p v-if="mensaje" class="banner" :class="{ 'banner-error': errorAccion }">{{ mensaje }}</p>
 
       <h2>Canchas pendientes</h2>
@@ -34,13 +43,13 @@
           </div>
           <div class="admin-actions">
             <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
-              <Eye :size="16" aria-hidden="true" /> Ver ficha
+              <Eye :size="16" aria-hidden="true" /> <span>Ver ficha</span>
             </NuxtLink>
             <button type="button" class="btn btn-panel" @click="cambiar(lugar.id, 'aprobar')">
-              <Check :size="16" aria-hidden="true" /> Aprobar
+              <Check :size="16" aria-hidden="true" /> <span>Aprobar</span>
             </button>
             <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
-              <Pencil :size="16" aria-hidden="true" /> Editar
+              <Pencil :size="16" aria-hidden="true" /> <span>Editar</span>
             </button>
           </div>
         </div>
@@ -63,7 +72,7 @@
           </div>
           <div class="admin-actions">
             <NuxtLink class="btn btn-panel btn-secondary" :to="`/lugares/${lugar.id}`">
-              <Eye :size="16" aria-hidden="true" /> Ver ficha
+              <Eye :size="16" aria-hidden="true" /> <span>Ver ficha</span>
             </NuxtLink>
             <button
               v-if="lugar.activa"
@@ -71,7 +80,7 @@
               class="btn btn-panel btn-secondary"
               @click="cambiar(lugar.id, 'inactivar')"
             >
-              <CirclePause :size="16" aria-hidden="true" /> Inactivar
+              <CirclePause :size="16" aria-hidden="true" /> <span>Inactivar</span>
             </button>
             <button
               v-else
@@ -79,10 +88,10 @@
               class="btn btn-panel"
               @click="cambiar(lugar.id, 'activar')"
             >
-              <CirclePlay :size="16" aria-hidden="true" /> Reactivar
+              <CirclePlay :size="16" aria-hidden="true" /> <span>Reactivar</span>
             </button>
             <button type="button" class="btn btn-panel btn-secondary" @click="abrirEdicion(lugar.id)">
-              <Pencil :size="16" aria-hidden="true" /> Editar
+              <Pencil :size="16" aria-hidden="true" /> <span>Editar</span>
             </button>
           </div>
         </div>
@@ -94,7 +103,13 @@
         />
       </article>
 
-      <h2>Reportes</h2>
+      <div class="panel-cabecera">
+        <h2>Reportes</h2>
+        <button type="button" class="actualizar" :disabled="actualizandoReportes" @click="actualizarReportes">
+          <RefreshCw :size="16" aria-hidden="true" /> Actualizar
+        </button>
+      </div>
+      <p v-if="errorReportes" role="alert" class="banner banner-error">{{ errorReportes }}</p>
       <div class="report-tabs" role="tablist" aria-label="Reportes">
         <button
           type="button"
@@ -154,12 +169,13 @@
 </template>
 
 <script setup lang="ts">
-import { Check, CheckCheck, ChevronDown, CirclePause, CirclePlay, Eye, Pencil } from 'lucide-vue-next'
-import type { Lugar } from '../../shared/lugar'
+import { Check, CheckCheck, ChevronDown, CirclePause, CirclePlay, Eye, Pencil, RefreshCw, LogOut } from 'lucide-vue-next'
+import type { Lugar, ReporteLugar } from '../../shared/lugar'
 
-const { data: estado, refresh: refrescarEstado } = await useFetch<{ edicionAbierta: boolean; sesionAbierta: boolean }>('/api/admin/estado')
+const { data: estado, refresh: refrescarEstado } = await useEstadoAdmin()
 const edicionAbierta = computed(() => Boolean(estado.value?.edicionAbierta))
-const sesionAbierta = ref(Boolean(estado.value?.sesionAbierta))
+const sesionAbierta = computed(() => Boolean(estado.value?.sesionAbierta))
+const cerrandoSesion = ref(false)
 const lugares = ref<Lugar[]>([])
 const clave = ref('')
 const mensaje = ref('')
@@ -175,35 +191,41 @@ const motivos: Record<string, string> = {
   'datos-incorrectos': 'La dirección u horario no coinciden',
   cerrado: 'La cancha está cerrada'
 }
-const reportes = computed(() =>
-  lugares.value
-    .flatMap((lugar) =>
-      (lugar.reportes || []).map((reporte) => ({
-        id: reporte.id,
-        lugarId: lugar.id,
-        nombre: lugar.nombre,
-        tipo: motivos[reporte.motivo] || reporte.motivo,
-        detalle: reporte.detalle,
-        leido: Boolean(reporte.leido),
-        atendido: Boolean(reporte.atendido),
-        creadoEn: reporte.creadoEn
-      }))
-    )
-    .sort((a, b) => b.creadoEn.localeCompare(a.creadoEn))
-)
+type ReportePanel = ReporteLugar & { lugarId: string; nombre: string }
+const reportes = ref<ReportePanel[]>([])
+const actualizandoReportes = ref(false)
+const errorReportes = ref('')
+let turno = 0
+
+async function actualizarReportes() {
+  const solicitud = ++turno
+  actualizandoReportes.value = true
+  errorReportes.value = ''
+  try {
+    const datos = await $fetch('/api/admin/reportes')
+    if (solicitud === turno) reportes.value = datos
+  } catch {
+    if (solicitud === turno) errorReportes.value = 'No se pudieron actualizar los reportes.'
+  } finally {
+    if (solicitud === turno) actualizandoReportes.value = false
+  }
+}
+
 const reportesVisibles = computed(() =>
   reportes.value
+    .map(r => ({ ...r, tipo: motivos[r.motivo] || r.motivo }))
     .filter((reporte) => pestanaReportes.value === 'atendidos' ? reporte.atendido : !reporte.atendido)
-    .slice()
     .sort((a, b) => Number(a.leido) - Number(b.leido) || b.creadoEn.localeCompare(a.creadoEn))
 )
 
 async function cargar() {
   if (!sesionAbierta.value) return
   lugares.value = await $fetch<Lugar[]>('/api/admin/lugares')
+  reportes.value = lugares.value.flatMap(l => l.reportes.map(r => ({ ...r, lugarId: l.id, nombre: l.nombre })))
 }
 
 function reemplazar(actualizado: Lugar) {
+  reportes.value = reportes.value.map(r => r.lugarId === actualizado.id ? { ...r, nombre: actualizado.nombre } : r)
   lugares.value = lugares.value.map((lugar) => lugar.id === actualizado.id ? actualizado : lugar)
 }
 
@@ -228,11 +250,19 @@ async function entrar() {
   try {
     await $fetch('/api/admin/acceso', { method: 'POST', body: { password: clave.value } })
     clave.value = ''
-    sesionAbierta.value = true
     await refrescarEstado()
+    if (!sesionAbierta.value) {
+      mensaje.value = 'No se pudo confirmar la sesión. Inténtalo de nuevo.'
+      return
+    }
+    await nextTick()
+    window.scrollTo(0, 0)
     await cargar()
-  } catch {
-    mensaje.value = 'La contraseña no es correcta.'
+  } catch (err) {
+    errorAccion.value = true
+    mensaje.value = (err as { statusCode?: number }).statusCode === 401
+      ? 'La contraseña no es correcta.'
+      : 'No se pudo cargar el panel. Inténtalo de nuevo.'
   }
 }
 
@@ -254,7 +284,7 @@ async function marcarReporte(id: string, cambios: { leido?: boolean; atendido?: 
   errorAccion.value = false
   try {
     await $fetch(`/api/admin/reportes/${id}`, { method: 'POST', body: cambios })
-    await cargar()
+    await actualizarReportes()
   } catch (err: unknown) {
     errorAccion.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }
@@ -262,7 +292,28 @@ async function marcarReporte(id: string, cambios: { leido?: boolean; atendido?: 
   }
 }
 
+async function cerrarSesion() {
+  cerrandoSesion.value = true
+
+  try {
+    await $fetch('/api/admin/logout', { method: 'POST' })
+
+    window.location.replace('/admin')
+  } catch {
+    errorAccion.value = true
+    mensaje.value = 'No se pudo cerrar la sesión.'
+  } finally {
+    cerrandoSesion.value = false
+  }
+}
+
 onMounted(() => {
   cargar()
 })
 </script>
+
+<style scoped>
+.titulo-admin { margin: 0 0 .5rem; }
+.titulo-admin h1 { margin: 0; }
+.titulo-admin button { min-height: 44px; }
+</style>

@@ -59,3 +59,7 @@ export function exigirEdicion(event: H3Event) {
     throw createError({ statusCode: 401, statusMessage: 'Necesitas la contraseña de edición' })
   }
 }
+
+export function cerrarSesionEdicion(event: H3Event) {
+  deleteCookie(event, COOKIE, { path: '/' })
+}

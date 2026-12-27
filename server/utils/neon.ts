@@ -50,5 +50,11 @@ export async function asegurarEsquema() {
   `
   await sql`ALTER TABLE reportes ADD COLUMN IF NOT EXISTS leido BOOLEAN NOT NULL DEFAULT FALSE`
   await sql`ALTER TABLE reportes ADD COLUMN IF NOT EXISTS atendido BOOLEAN NOT NULL DEFAULT FALSE`
+  await sql`CREATE TABLE IF NOT EXISTS checkins (
+    lugar_id TEXT PRIMARY KEY REFERENCES lugares(id) ON DELETE CASCADE,
+    creado BIGINT NOT NULL,
+    vence BIGINT NOT NULL,
+    datos JSONB NOT NULL
+  )`
   esquemaListo = true
 }

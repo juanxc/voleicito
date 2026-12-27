@@ -32,15 +32,7 @@
       </ClientOnly>
     </div>
 
-    <fieldset class="form-field">
-      <legend>Qué días se juega?</legend>
-      <div class="day-grid">
-        <label v-for="dia in DIAS" :key="dia" class="check-pill">
-          <input v-model="form.dias" type="checkbox" :value="dia" />
-          {{ dia }}
-        </label>
-      </div>
-    </fieldset>
+    <DiasJuego v-model="form.dias" />
 
     <div class="time-row">
       <label>
@@ -74,7 +66,7 @@
       <span class="file-hint">La primera foto se ve en la tarjeta y abre la ficha. El orden se guarda con «Guardar cambios».</span>
       <ul class="photo-edit-list">
         <li v-for="(foto, indice) in fotosOrdenadas" :key="foto.id">
-          <img :src="foto.tarjeta" :alt="`${lugar.nombre}, foto ${indice + 1}`" />
+          <img loading="lazy" decoding="async" :src="foto.tarjeta" :alt="`${lugar.nombre}, foto ${indice + 1}`" />
           <span class="photo-orden">
             <strong>{{ indice + 1 }}</strong>
             <span v-if="indice === 0" class="photo-primera">Primera</span>
@@ -136,7 +128,7 @@
 
 <script setup lang="ts">
 import { ArrowDown, ArrowUp, Star, X } from 'lucide-vue-next'
-import { DIAS, NIVELES, OPCIONES_SUPERFICIE, fotosDe, opcionesHora, type Lugar } from '../../shared/lugar'
+import { NIVELES, OPCIONES_SUPERFICIE, fotosDe, opcionesHora, type Lugar } from '../../shared/lugar'
 
 const props = defineProps<{ lugar: Lugar }>()
 const emit = defineEmits<{

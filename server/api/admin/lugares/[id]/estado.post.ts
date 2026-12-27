@@ -25,5 +25,6 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Acción no válida' })
   }
   await guardarLugar(lugar)
+  if (!lugar.activa) await quitarCheckin(id)
   return presentarLugar(lugar)
 })

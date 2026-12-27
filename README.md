@@ -45,7 +45,7 @@ Si `NUXT_ADMIN_PASSWORD` está vacía, nadie puede editar, aprobar ni inactivar.
 
 ## Registro, revisión y fotos
 
-Cualquiera puede registrar una cancha. Si el enlace de Google Maps trae coordenadas, el pin se coloca ahí; si no, se usa la dirección. En el registro y en la edición se puede arrastrar el pin en el mapa de OpenStreetMap antes de guardar. **Cómo llegar** sigue abriendo Google Maps. Hacen falta de 1 a 3 fotos, en JPG, PNG, WebP, HEIC o HEIF, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP y la recorta al centro en horizontal 4:3, el tamaño normal de una foto de celular: 1600×1200 para la ficha y 1200×900 para la tarjeta. La ficha y las tarjetas muestran todas las fotos con esas mismas proporciones.
+Cualquiera puede registrar una cancha. Si el enlace de Google Maps trae coordenadas, el pin se coloca ahí; si no, se usa la dirección. En el registro y en la edición se puede arrastrar el pin en el mapa de OpenStreetMap antes de guardar. **Cómo llegar** sigue abriendo Google Maps. Hacen falta de 1 a 3 fotos, en JPG, PNG, WebP, HEIC o HEIF, de hasta 7 MB cada una. Cada foto se envía en su propia petición. El servidor la pasa a WebP y la recorta al centro en horizontal 4:3, el tamaño normal de una foto de celular: 1600×1200 para la ficha y 640×480 para la tarjeta. La ficha y las tarjetas muestran todas las fotos con esas mismas proporciones.
 
 El registro usa Turnstile. El servidor valida el token antes de guardar. Sin las claves, en tu máquina el registro local puede probarse; en el sitio publicado el registro queda cerrado hasta configurar Turnstile.
 
@@ -53,7 +53,7 @@ Una cancha nueva queda pendiente. Quien la registra ve que quedó en revisión. 
 
 ## Editar, aprobar e inactivar
 
-Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Ingresar** de la cabecera abre la pantalla de acceso. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. Al editar, **Poner primera** y las flechas cambian el orden de las fotos, que se guarda con **Guardar cambios**. La primera foto es la de la tarjeta y la que abre la ficha. El mismo panel lista los reportes en dos pestañas: primero los no atendidos y después los atendidos. Cada reporte muestra una etiqueta de leído o no leído y se abre para ver el tipo y el detalle. Al abrirlo queda leído. Dentro de cada pestaña, los no leídos van primero. El botón Atendido lo pasa a la pestaña de atendidos. Los reportes se guardan en la base. No se envían por correo. La ficha pública no pide la contraseña y no muestra la revisión.
+Hace falta `NUXT_ADMIN_PASSWORD`. El botón **Admin** de la cabecera abre la pantalla de acceso y cambia a **Panel** al iniciar sesión. Con la sesión abierta ves el panel: las canchas pendientes, aprobar, inactivar, reactivar y editar los datos y las fotos, siempre entre 1 y 3. Al editar, **Poner primera** y las flechas cambian el orden de las fotos, que se guarda con **Guardar cambios**. La primera foto es la de la tarjeta y la que abre la ficha. El mismo panel lista los reportes en dos pestañas: primero los no atendidos y después los atendidos. Cada reporte muestra una etiqueta de leído o no leído y se abre para ver el tipo y el detalle. Al abrirlo queda leído. Dentro de cada pestaña, los no leídos van primero. El botón Atendido lo pasa a la pestaña de atendidos. Los reportes se guardan en la base. No se envían por correo. La ficha pública no pide la contraseña y no muestra la revisión.
 
 En el sitio publicado, con HTTPS, la cookie de edición va marcada como segura.
 
@@ -77,3 +77,13 @@ Para que funcione, crea una sola vez el secreto de GitHub:
 No conectes además el repositorio en Cloudflare (Workers Builds), o cada push publicaría dos veces.
 
 Las fotos públicas se piden al propio sitio. El Worker las lee del bucket privado y las guarda con la Cache API. Una foto de cancha pendiente o inactiva no entra en esa caché pública.
+
+## Check-ins
+
+Desde la ficha pública, «Estamos jugando aquí» permite indicar una hora de fin (hora de Lima, máximo cuatro horas) y si el grupo acepta jugadores. El nombre y el comentario son opcionales y solo aparecen en el panel. Turnstile se mantiene en el registro de canchas y no se solicita en los check-ins.
+
+Se puede adjuntar una foto de hasta 7 MB. El servidor la convierte a WebP (160×120 y 1280×960). Antes de la aprobación solo la administración puede verla. Se sirve sin caché pública y deja de estar disponible al vencer. Al rechazar, finalizar, inactivar la cancha o sustituir el check-in se solicita el borrado de los archivos. Si vence por tiempo, los archivos pueden permanecer privados hasta la próxima solicitud de esa cancha.
+
+En el panel, «Pendientes» permite aprobar o rechazar. «Activos» permite finalizar antes de la hora indicada. La solicitud vence a los 30 minutos o a la hora de fin, lo que ocurra primero. Solo un check-in aprobado y vigente activa «Jugando ahora». El horario semanal por sí solo se muestra como «En horario de juego · Sin confirmar».
+
+Se conserva la última solicitud por cancha en la tabla checkins de Neon o en `.data/checkins.json` en modo local. Mientras esté pendiente o activa no se puede reemplazar. Entre envíos por cancha deben pasar dos minutos. La lista pública actualiza las confirmaciones cada minuto y el panel cada 30 segundos con la pestaña visible.
