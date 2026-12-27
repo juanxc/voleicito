@@ -3,7 +3,16 @@
     <p v-if="estado !== 'listo'" class="map-status">
       {{ estado === 'error' ? 'No se pudo mostrar el mapa.' : 'Cargando mapa…' }}
     </p>
-    <div ref="mapEl" class="venue-map" role="img" :aria-label="etiqueta"></div>
+    <div
+      ref="mapEl"
+      class="venue-map"
+      role="region"
+      :aria-label="etiqueta"
+      @pointerdown.capture="ajustarArrastre"
+      @touchstart.capture.passive="iniciarToque"
+      @touchmove.passive="mostrarAyuda"
+    ></div>
+    <p v-if="ayudaVisible" class="ayuda-mapa">Usa dos dedos para mover el mapa</p>
   </div>
 </template>
 
@@ -25,6 +34,33 @@ const props = withDefaults(defineProps<{
 const mapEl = ref<HTMLElement | null>(null)
 const estado = ref<'cargando' | 'listo' | 'error'>('cargando')
 let map: LeafletMap | null = null
+const ayudaVisible = ref(false)
+let inicio: Touch | undefined
+let temporizador: ReturnType<typeof setTimeout> | undefined
+
+// Leaflet mueve y amplía el mapa con dos dedos mediante touchZoom.
+// Reservamos el arrastre convencional para el ratón, incluso en equipos híbridos.
+function ajustarArrastre(event: PointerEvent) {
+  if (event.pointerType === 'mouse') map?.dragging.enable()
+  else map?.dragging.disable()
+}
+
+function iniciarToque(event: TouchEvent) {
+  map?.dragging.disable()
+  inicio = event.touches.length === 1 ? event.touches[0] : undefined
+  clearTimeout(temporizador)
+  ayudaVisible.value = false
+}
+
+function mostrarAyuda(event: TouchEvent) {
+  const toque = event.touches[0]
+  if (!inicio || !toque || event.touches.length !== 1 || estado.value !== 'listo') return
+  if (Math.hypot(toque.clientX - inicio.clientX, toque.clientY - inicio.clientY) < 10) return
+  inicio = undefined
+  ayudaVisible.value = true
+  temporizador = setTimeout(() => { ayudaVisible.value = false }, 1500)
+}
+
 let markers: CircleMarker[] = []
 const canchas = new Map<CircleMarker, Lugar>()
 function actualizarEstados() {
@@ -59,7 +95,11 @@ async function renderMap() {
     const L = leaflet.default ?? leaflet
     if (!mapEl.value) return
     if (!map) {
-      map = L.map(mapEl.value, { scrollWheelZoom: false }).setView([-12.08, -77.05], 12)
+      map = L.map(mapEl.value, {
+        scrollWheelZoom: false,
+        dragging: !window.matchMedia('(pointer: coarse)').matches,
+        touchZoom: true
+      }).setView([-12.08, -77.05], 12)
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; OpenStreetMap'
       }).addTo(map)
@@ -126,7 +166,34 @@ watch(() => [props.lugares, props.userLat, props.userLng], () => {
   void renderMap()
 }, { deep: true })
 onBeforeUnmount(() => {
+  clearTimeout(temporizador)
   map?.remove()
   map = null
 })
 </script>
+
+<style scoped>
+/* El navegador decide si permite desplazar la página antes del primer toque. */
+.map-wrap .venue-map.leaflet-container {
+  touch-action: pan-x pan-y;
+}
+
+.ayuda-mapa {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: .65rem 1rem;
+  border-radius: 1rem;
+  background: rgb(74 39 68 / 88%);
+  color: white;
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+</style>
