@@ -61,9 +61,39 @@
         />
       </article>
 
-      <h2>Canchas publicadas e inactivas</h2>
-      <p v-if="!revisadas.length" class="banner">No hay canchas publicadas.</p>
-      <article v-for="lugar in revisadas" :key="lugar.id" class="admin-card-wrap">
+      <div class="panel-cabecera">
+        <h2>Canchas</h2>
+        <button type="button" class="actualizar" :disabled="actualizandoCanchas" @click="actualizarCanchas">
+          <RefreshCw :size="16" aria-hidden="true" /> Actualizar
+        </button>
+      </div>
+
+      <p v-if="errorCanchas" role="alert" class="banner banner-error">{{ errorCanchas }}</p>
+
+      <div class="report-tabs" role="group" aria-label="Estado de las canchas">
+        <button
+          type="button"
+          class="report-tab"
+          :class="{ 'report-tab-activa': pestanaCanchas === 'publicadas' }"
+          :aria-pressed="pestanaCanchas === 'publicadas'"
+          @click="pestanaCanchas = 'publicadas'"
+        >
+          Publicadas ({{ publicadas.length }})
+        </button>
+        <button
+          type="button"
+          class="report-tab"
+          :class="{ 'report-tab-activa': pestanaCanchas === 'inactivas' }"
+          :aria-pressed="pestanaCanchas === 'inactivas'"
+          @click="pestanaCanchas = 'inactivas'"
+        >
+          Inactivas ({{ inactivas.length }})
+        </button>
+      </div>
+      <p v-if="!canchasVisibles.length" class="banner">
+        {{ pestanaCanchas === 'publicadas' ? 'No hay canchas publicadas.' : 'No hay canchas inactivas.' }}
+      </p>
+      <article v-for="lugar in canchasVisibles" :key="lugar.id" class="admin-card-wrap">
         <div class="admin-card">
           <div>
             <p class="eyebrow">{{ lugar.activa ? 'Publicada' : 'Inactiva' }}</p>
@@ -182,10 +212,14 @@ const mensaje = ref('')
 const errorAccion = ref(false)
 const editandoId = ref('')
 const pestanaReportes = ref<'pendientes' | 'atendidos'>('pendientes')
+const pestanaCanchas = ref<'publicadas' | 'inactivas'>('publicadas')
 const reporteAbierto = ref('')
 
 const pendientes = computed(() => lugares.value.filter((lugar) => lugar.revision === 'pendiente'))
 const revisadas = computed(() => lugares.value.filter((lugar) => lugar.revision === 'aprobada'))
+const publicadas = computed(() => revisadas.value.filter((lugar) => lugar.activa))
+const inactivas = computed(() => revisadas.value.filter((lugar) => !lugar.activa))
+const canchasVisibles = computed(() => pestanaCanchas.value === 'publicadas' ? publicadas.value : inactivas.value)
 const motivos: Record<string, string> = {
   'datos-viejos': 'Los datos están viejos',
   'datos-incorrectos': 'La dirección u horario no coinciden',
@@ -194,8 +228,11 @@ const motivos: Record<string, string> = {
 type ReportePanel = ReporteLugar & { lugarId: string; nombre: string }
 const reportes = ref<ReportePanel[]>([])
 const actualizandoReportes = ref(false)
+const actualizandoCanchas = ref(false)
+const errorCanchas = ref('')
 const errorReportes = ref('')
 let turno = 0
+let versionCanchas = 0
 
 async function actualizarReportes() {
   const solicitud = ++turno
@@ -211,6 +248,27 @@ async function actualizarReportes() {
   }
 }
 
+async function actualizarCanchas() {
+  if (!sesionAbierta.value || actualizandoCanchas.value) return
+
+  const version = versionCanchas
+
+  actualizandoCanchas.value = true
+  errorCanchas.value = ''
+  try {
+    const datos = await $fetch('/api/admin/lugares')
+    if (version !== versionCanchas) return
+
+    const editando = lugares.value.find((lugar) => lugar.id === editandoId.value)
+
+    lugares.value = datos.map((lugar) => editando && lugar.id === editandoId.value ? editando : lugar)
+  } catch {
+    if (version === versionCanchas) errorCanchas.value = 'No se pudieron actualizar las canchas.'
+  } finally {
+    actualizandoCanchas.value = false
+  }
+}
+
 const reportesVisibles = computed(() =>
   reportes.value
     .map(r => ({ ...r, tipo: motivos[r.motivo] || r.motivo }))
@@ -220,11 +278,16 @@ const reportesVisibles = computed(() =>
 
 async function cargar() {
   if (!sesionAbierta.value) return
-  lugares.value = await $fetch<Lugar[]>('/api/admin/lugares')
-  reportes.value = lugares.value.flatMap(l => l.reportes.map(r => ({ ...r, lugarId: l.id, nombre: l.nombre })))
+  const turnoInicial = turno
+  await actualizarCanchas()
+  if (turnoInicial === turno) {
+    reportes.value = lugares.value.flatMap(l => l.reportes.map(r => ({ ...r, lugarId: l.id, nombre: l.nombre })))
+  }
 }
 
 function reemplazar(actualizado: Lugar) {
+  // Una lectura iniciada antes de guardar ya no representa el estado del panel.
+  versionCanchas++
   reportes.value = reportes.value.map(r => r.lugarId === actualizado.id ? { ...r, nombre: actualizado.nombre } : r)
   lugares.value = lugares.value.map((lugar) => lugar.id === actualizado.id ? actualizado : lugar)
 }
@@ -270,8 +333,8 @@ async function cambiar(id: string, accion: 'aprobar' | 'inactivar' | 'activar') 
   mensaje.value = ''
   errorAccion.value = false
   try {
-    await $fetch(`/api/admin/lugares/${id}/estado`, { method: 'POST', body: { accion } })
-    await cargar()
+    const actualizado = await $fetch<Lugar>(`/api/admin/lugares/${id}/estado`, { method: 'POST', body: { accion } })
+    reemplazar(actualizado)
   } catch (err: unknown) {
     errorAccion.value = true
     const fetchError = err as { data?: { statusMessage?: string }; statusMessage?: string }

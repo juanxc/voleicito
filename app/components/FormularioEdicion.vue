@@ -112,7 +112,15 @@
     </div>
     <label class="form-field">
       Agregar fotos
-      <input class="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" multiple @change="onFotos" />
+      <input
+        ref="inputFotos"
+        class="file-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+        multiple
+        :disabled="guardando"
+        @change="onFotos"
+      />
       <span class="file-hint">{{ fotosNuevas.length ? `${fotosNuevas.length} foto nueva` : 'Hasta completar 3. JPG, PNG, WebP, HEIC o HEIF, hasta 7 MB cada una.' }}</span>
     </label>
 
@@ -150,6 +158,7 @@ const form = reactive({
   mapsUrl: ''
 })
 const fotosNuevas = ref<File[]>([])
+const inputFotos = useTemplateRef<HTMLInputElement>('inputFotos')
 const guardando = ref(false)
 const mensaje = ref('')
 const errorGuardado = ref(false)
@@ -273,6 +282,7 @@ async function guardarEdicion() {
       actualizado = await $fetch<Lugar>(`/api/lugares/${props.lugar.id}/fotos`, { method: 'POST', body: extra })
     }
     fotosNuevas.value = []
+    if (inputFotos.value) inputFotos.value.value = ''
     lugarActual.value = actualizado
     llenarFormulario(actualizado)
     mensaje.value = 'Guardamos los cambios de esta cancha.'

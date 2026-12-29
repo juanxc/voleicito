@@ -103,7 +103,9 @@ export function lugarPublico(lugar: Pick<Lugar, 'revision' | 'activa'>) {
 }
 
 export function horarioTexto(lugar: Pick<Lugar, 'dias' | 'horaDesde' | 'horaHasta'>) {
-  return `${lugar.dias.join(', ')} · ${formatearHora(lugar.horaDesde)} - ${formatearHora(lugar.horaHasta)}`
+  const dias = DIAS.every(dia => lugar.dias.includes(dia)) ? 'Toda la semana' : lugar.dias.join(', ')
+
+  return `${dias} · ${formatearHora(lugar.horaDesde)} - ${formatearHora(lugar.horaHasta)}`
 }
 
 export function normalizarTikTok(value: string) {
