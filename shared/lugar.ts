@@ -203,3 +203,39 @@ export function enlaceComoLlegar(lugar: Pick<Lugar, 'mapsUrl' | 'direccion' | 'd
   const query = encodeURIComponent(`${lugar.direccion}, ${lugar.distrito}`)
   return `https://www.google.com/maps/search/?api=1&query=${query}`
 }
+
+export function minutos(hora: string): number {
+  if(!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hora)) return NaN
+
+  return Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3))
+}
+
+export function coincideHorario(lugar: Pick<Lugar, 'dias' | 'horaDesde' | 'horaHasta'>, dia: string, hora: string): boolean {
+  const hayDia = !dia || lugar.dias.includes(dia as Dia)
+
+  if (!hora) return hayDia
+
+  const desde = minutos(lugar.horaDesde)
+  const hasta = minutos(lugar.horaHasta)
+  const seleccionada = minutos(hora)
+
+  if ([desde, hasta, seleccionada].some(Number.isNaN)) return false
+
+  if (desde === hasta) return false
+
+  if (desde < hasta) return hayDia && seleccionada >= desde && seleccionada < hasta
+
+  if (seleccionada >= desde) return hayDia
+
+  if (seleccionada < hasta) {
+    if (!dia) return true
+
+    const indice = DIAS.indexOf(dia as Dia)
+    if (indice === -1) return false
+
+    const diaAnterior = DIAS[(indice + DIAS.length - 1) % DIAS.length]
+    return diaAnterior !== undefined && lugar.dias.includes(diaAnterior)
+  }
+
+  return false
+}

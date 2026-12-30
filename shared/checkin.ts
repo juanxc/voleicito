@@ -1,4 +1,4 @@
-import { DIAS, formatearHora, type Lugar } from './lugar'
+import { DIAS, formatearHora, minutos, type Lugar } from './lugar'
 
 export type CheckinPublico = {
   lugarId: string
@@ -43,11 +43,6 @@ export function semanaLima(fecha: number) {
   const partes = Object.fromEntries(reloj.formatToParts(fecha).map(p => [p.type, p.value]))
   const dia = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(partes.weekday ?? '')
   return dia * 1440 + Number(partes.hour) * 60 + Number(partes.minute)
-}
-
-function minutos(hora: string) {
-  return /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(hora)
-    ? Number(hora.slice(0, 2)) * 60 + Number(hora.slice(3)) : NaN
 }
 
 export function estadoCancha(lugar: Pick<Lugar, 'dias' | 'horaDesde' | 'horaHasta'>, semana: number, activo?: CheckinPublico) {
