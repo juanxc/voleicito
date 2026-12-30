@@ -106,7 +106,7 @@
 
 <script setup lang="ts">
 import { LocateFixed, SlidersHorizontal, ChevronDown, Radio } from 'lucide-vue-next'
-import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora, type Lugar as LugarTipo } from '../../shared/lugar'
+import { DIAS, NIVELES, OPCIONES_SUPERFICIE, opcionesHora, coincideHorario, type Lugar as LugarTipo } from '../../shared/lugar'
 
 const opcionesDia = [{ value: '', label: 'Todos' }, ...DIAS.map((dia) => ({ value: dia, label: dia }))]
 const opcionesHoraFiltro = [{ value: '', label: 'Cualquiera' }, ...opcionesHora()]
@@ -149,12 +149,6 @@ const userLng = ref<number | null>(null)
 const ubicacionMensaje = ref('')
 const ordenCercania = computed(() => userLat.value != null && userLng.value != null)
 
-function minutos(value: string) {
-  const [h, m] = value.split(':').map(Number)
-  if (h === undefined || m === undefined) return NaN
-  return h * 60 + m
-}
-
 function distanciaKm(lat1: number, lng1: number, lat2: number, lng2: number) {
   const toRad = (n: number) => (n * Math.PI) / 180
   const dLat = toRad(lat2 - lat1)
@@ -189,14 +183,11 @@ const filtrados = computed(() => {
     const hayTexto =
       !texto ||
       `${lugar.nombre} ${lugar.direccion} ${lugar.distrito}`.toLowerCase().includes(texto)
-    const hayDia = !aplicados.dia || lugar.dias.includes(aplicados.dia as LugarTipo['dias'][number])
-    const hayHora =
-      !aplicados.hora ||
-      (minutos(lugar.horaDesde) <= minutos(aplicados.hora) && minutos(aplicados.hora) <= minutos(lugar.horaHasta))
+    const hayHorario = coincideHorario(lugar, aplicados.dia, aplicados.hora)
     const hayNivel = !aplicados.nivel || lugar.nivel === aplicados.nivel
     const haySuperficie = !aplicados.superficie || lugar.superficie === aplicados.superficie
     const hayJuego = !soloJugando.value || activos.value.has(lugar.id)
-    return hayTexto && hayDia && hayHora && hayNivel && haySuperficie && hayJuego
+    return hayTexto && hayHorario && hayNivel && haySuperficie && hayJuego
   })
 
   if (userLat.value == null || userLng.value == null) {
